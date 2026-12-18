@@ -17,8 +17,8 @@ class Parameters:
     gradient: str = "analytical"
 
     def __post_init__(self):
-        if self.gradient not in ("analytical", "jax"):
-            raise ValueError("gradient must be analytical or jax")
+        if self.gradient not in ("analytical", "jax", "jax-sparse"):
+            raise ValueError("gradient must be analytical, jax or jax-sparse")
         for k in ("fraction", "move", "tolerance"):
             check_number(getattr(self, k), k)
         if (
@@ -40,6 +40,7 @@ class Step:
     change: float
     residual: float
     converged: bool
+    per_case: tuple
 
 
 def update(x, g, dv, params):
@@ -62,11 +63,11 @@ def update(x, g, dv, params):
     raise ArithmeticError("volume multiplier did not converge")
 
 
-def optimize(d, params=Parameters()):
+def optimize(d, params=Parameters(), cases=None):
     """Yield every evaluated state, including the initial and final iterates."""
     x = np.full(d.system.size, params.fraction, dtype=float)
     dv = d.volume_gradient
-    evaluate = make_evaluator(d, params.gradient)
+    evaluate = make_evaluator(d, params.gradient, cases)
     change = 0.0
     for i in range(params.iterations + 1):
         state, grad = evaluate(x)
@@ -74,7 +75,14 @@ def optimize(d, params=Parameters()):
             raise ArithmeticError("check stiffness, supports and residual")
         done = i > 0 and change < params.tolerance
         yield Step(
-            i, x.copy(), d.physical(x), state.compliance, change, state.residual, done
+            i,
+            x.copy(),
+            d.physical(x),
+            state.compliance,
+            change,
+            state.residual,
+            done,
+            getattr(state, "per_case", (state.compliance,)),
         )
         if done or i == params.iterations:
             break

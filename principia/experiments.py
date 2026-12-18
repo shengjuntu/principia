@@ -8,10 +8,13 @@ from pathlib import Path
 import numpy as np
 
 from . import __version__
-from .backends.scipy_sparse import solve
+from .backends.scipy_sparse import solve_many
+from .differentiation.gradients import combine
 from .optimization.design import create_design
 from .optimization.oc import Parameters, optimize
+from .physics.directional import directional_compliance, survey
 from .physics.elasticity import Model, beam_tip, prepare
+from .physics.loads import parse_loads, prepare_loads
 from .validation.checks import metrics
 
 
@@ -34,7 +37,7 @@ def run_case(config, folder):
     if not isinstance(config, dict) or config.get("kind") not in ("static", "topology"):
         raise ValueError("kind must be static or topology")
     topo = config["kind"] == "topology"
-    keys = {"kind", "model"} | ({"design", "optimization"} if topo else set())
+    keys = {"kind", "model", "loads"} | ({"design", "optimization"} if topo else set())
     extra = config.keys() - keys
     if extra:
         raise ValueError(f"unknown setting(s): {sorted(extra)}")
@@ -42,7 +45,14 @@ def run_case(config, folder):
         raise TypeError("missing model object")
     m = Model(**config["model"])
     s = prepare(m)
-    resolved = {"kind": config["kind"], "model": asdict(m)}
+    cases = parse_loads(config.get("loads", [{"angle_deg": 0}]))
+    f, w = prepare_loads(s, cases)
+    resolved = {
+        "kind": config["kind"],
+        "model": asdict(m),
+        "loads": [asdict(c) for c in cases],
+    }
+    scale = None
     folder = Path(folder)
     folder.mkdir(exist_ok=True, parents=True)
     stats = {"version": __version__, "model": asdict(m), "kind": config["kind"]}
@@ -64,7 +74,9 @@ def run_case(config, folder):
         )
         history = []
         frames = []
-        for step in optimize(d, params):
+        traces = []
+        for step in optimize(d, params, cases):
+            traces.append(step.per_case)
             history.append(
                 (
                     step.index,
@@ -76,11 +88,12 @@ def run_case(config, folder):
             )
             frames.append(step.rho.astype(np.float32))
         rho = step.rho
-        a = solve(s, d.scale(rho))
+        scale = d.scale(rho)
         # A second, full-density sheet with the same total volume and outer shape.
         # Keep the nodal loads fixed even though the thickness changes.
         thin = replace(m, thickness=m.thickness * params.fraction)
-        thin_state = solve(prepare(thin))
+        thin_state = combine(solve_many(prepare(thin), None, f), w)
+        solid = combine(solve_many(s, None, f), w)
         stats.update(
             equal_volume_thickness=thin.thickness,
             equal_volume_compliance=thin_state.compliance,
@@ -91,7 +104,7 @@ def run_case(config, folder):
             stop="change" if step.converged else "iteration_limit",
             max_change=step.change,
             initial=history[0][1],
-            solid_compliance=solve(s).compliance,
+            solid_compliance=solid.compliance,
         )
         save_table(
             folder / "iterations.csv",
@@ -104,24 +117,81 @@ def run_case(config, folder):
             ),
             history,
         )
+        save_table(
+            folder / "case_history.csv",
+            ["iteration"] + [f"case_{i + 1}_Nmm" for i in range(len(cases))],
+            ([i, *t] for i, t in enumerate(traces)),
+        )
         np.savez_compressed(
             folder / "iterations.npz",
+            per_case=np.asarray(traces),
             density=np.asarray(frames),
             active=s.grid.active,
             history=np.asarray(history),
             last_x=step.x,
         )
-    else:
-        a = solve(s)
-        if m.shape == "beam" and m.loading == "edge":
+    states = solve_many(s, scale, f)
+    out = []
+    for i, (case, state) in enumerate(zip(cases, states)):
+        loaded = replace(s, force=f[:, i])
+        row = metrics(loaded, state)
+        row.update(
+            angle_deg=case.angle_deg,
+            weight=float(w[i]),
+            reaction_x=float(state.reactions[::2].sum()),
+            peak_center_vm_mpa=float(state.mises.max()),
+        )
+        out.append(row)
+        path = folder if len(cases) == 1 else folder / f"case-{i + 1:02d}"
+        path.mkdir(exist_ok=True, parents=True)
+        save_fields(path, loaded, state, rho)
+    if len(cases) == 1:
+        stats.update(out[0])
+        if (
+            not topo
+            and cases[0].angle_deg == 0
+            and m.shape == "beam"
+            and m.loading == "edge"
+        ):
             stats.update(
                 beam_reference=beam_tip(m),
-                beam_discrepancy=(a.compliance / m.load) / beam_tip(m) - 1.0,
+                beam_discrepancy=(states[0].compliance / m.load) / beam_tip(m) - 1.0,
             )
-    stats.update(metrics(s, a))
-    stats["peak_center_vm_mpa"] = float(a.mises.max())
+    else:
+        agg = combine(states, w)
+        stats.update(
+            cells=s.size,
+            dofs=len(s.force),
+            compliance=agg.compliance,
+            energy=float(w @ np.array([a.strain_energy for a in states])),
+            residual=agg.residual,
+            weighted_tip=agg.compliance / m.load,
+            **{
+                k: max(r[k] for r in out)
+                for k in (
+                    "peak_center_vm_mpa",
+                    "work_error",
+                    "force_error",
+                    "moment_error",
+                )
+            },
+        )
+    stats["load_cases"] = out
+    stats["directional"] = survey(s, scale)
+    angles = np.arange(-90, 91)
+    values = directional_compliance(stats["directional"]["matrix_Nmm"], angles)
+    save_table(
+        folder / "directions.csv",
+        ["angle_deg", "compliance_Nmm", "projected_displacement_mm"],
+        zip(angles, values, values / m.load),
+    )
+    save_table(folder / "loads.csv", out[0].keys(), (row.values() for row in out))
     write_json(folder / "config.json", resolved)
     write_json(folder / "summary.json", stats)
+    return stats
+
+
+def save_fields(folder, s, a, rho):
     save_table(
         folder / "nodes.csv",
         ["x_mm", "y_mm", "ux_mm", "uy_mm", "fx_N", "fy_N", "rx_N", "ry_N"],
@@ -152,4 +222,3 @@ def run_case(config, folder):
         vm=a.mises,
         rho=rho,
     )
-    return stats

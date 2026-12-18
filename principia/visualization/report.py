@@ -33,6 +33,16 @@ def demo_configs():
             )
 
 
+def joint_configs():
+    for name, cfg in demo_configs():
+        if name.startswith("bracket-"):
+            cfg["loads"] = [
+                {"angle_deg": 0, "weight": 1},
+                {"angle_deg": 90, "weight": 1},
+            ]
+            yield name.replace("bracket", "joint"), cfg
+
+
 def collect(folder):
     folder = Path(folder)
     report = json.loads((folder / "verification.json").read_text(encoding="utf-8"))
@@ -47,6 +57,15 @@ def collect(folder):
             info["hist"] = data["history"].tolist()
             info["active"] = np.flatnonzero(data["active"]).tolist()
         report["cases"][name] = info
+    report["joint"] = {}
+    for name, _ in joint_configs():
+        loc = folder / name
+        info = json.loads((loc / "summary.json").read_text(encoding="utf-8"))
+        with np.load(loc / "case-01/fields.npz") as data:
+            info["last"] = base64.b64encode(
+                np.rint(255 * data["rho"]).astype(np.uint8).tobytes()
+            ).decode("ascii")
+        report["joint"][name] = info
     report["fields"] = []
     for row in report["beam"]:
         with np.load(folder / ("mesh-" + str(row["ny"])) / "fields.npz") as data:
@@ -63,6 +82,10 @@ def render(folder):
     folder = Path(folder)
     data = collect(folder)
     content = Path(__file__).with_name("report.html").read_text(encoding="utf-8")
+    directions = Path(__file__).with_name("directions.js").read_text(encoding="utf-8")
+    if content.count("/*__DIRECTIONS__*/") != 1:
+        raise ValueError("missing directions script placeholder")
+    content = content.replace("/*__DIRECTIONS__*/", directions)
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     if content.count("null /*__DATA__*/") != 1:
         raise ValueError("report template requires a single data placeholder")
@@ -86,7 +109,7 @@ def build(folder, with_jax=False):
             {"kind": "static", "model": {"nx": row["nx"], "ny": row["ny"]}},
             folder / ("mesh-" + str(row["ny"])),
         )
-    for name, config in demo_configs():
+    for name, config in [*demo_configs(), *joint_configs()]:
         result = run_case(config, folder / name)
         print(
             f"{name}: {result['iterations']} iterations, {result['stop']}, C={result['compliance']:.6g}",

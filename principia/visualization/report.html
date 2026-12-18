@@ -416,6 +416,29 @@
         padding-top: 19px;
       }
     }
+    @media (min-width: 851px) {
+      #view { min-height: 405px; }
+    }
+    @media (max-width: 620px) {
+      .nav {
+        gap: 4px;
+      }
+      .nav button {
+        font-size: 14px;
+        padding-inline: 1px;
+      }
+      .intro h1 {
+        font-size: 22px;
+      }
+      #size {
+        font-size: 11px;
+      }
+    }
+    @media (min-width: 561px) and (max-width: 740px) {
+      #view {
+        min-height: 360px;
+      }
+    }
   </style>
   <header>
     <div>
@@ -426,7 +449,7 @@
         >Principia
       </div>
       <nav class="nav" id="nav" aria-label="实验"></nav>
-      <div class="ver">变分力学实验室　v0.1.0</div>
+      <div class="ver">变分力学实验室　v0.2.0</div>
     </div>
   </header>
   <main>
@@ -465,7 +488,7 @@
       mut = "#556d7c";
     const sci = (x) => Number(x).toExponential(2),
       fix = (x, k = 4) => Number(x).toFixed(k);
-    let tab = 0,
+    let tab = 3,
       shape = "bracket",
       pct = 25,
       step = 0,
@@ -679,7 +702,8 @@
         ["解析", g.hand, te],
         ["中心差分", g.fd, coral],
       ];
-      if (g.jax) sets.push(["JAX", g.jax, "#6748b2"]);
+      if (g.jax) sets.push(["JAX 稠密", g.jax, "#6748b2"]);
+      if (g.implicit) sets.push(["JAX 稀疏", g.implicit, "#08776b"]);
       return sets;
     }
     function drawGrad() {
@@ -728,12 +752,20 @@
         drawTopo();
         trend();
       } else if (tab === 1) drawBeam();
+      else if (tab === 3) drawComparison();
       else drawGrad();
     }
+    /*__DIRECTIONS__*/
     const pages = [
       ["材料应该留在哪里？", "固定支座和载荷，在相同用料下寻找变形更小的结构。", "SIMP", "材料分布"],
       ["悬臂梁会弯曲多少？", "调整端面载荷，比较平面应力有限元与欧拉–伯努利梁理论。", "Q4", "变形与等效应力"],
       ["手推的梯度可靠吗？", "在同一组非均匀密度上，对比每个设计变量对应的柔度导数。", "∇C", "灵敏度对照"],
+      [
+        "换个方向施力，哪个支架变形更小？",
+        "同时测试两种等用料设计。拖动滑块改变方向，观察位移和曲线。",
+        "FEM",
+        "单工况与双工况",
+      ],
     ];
     function pair(k, v) {
       return '<div class="pair"><span>' + k + "</span><b>" + v + "</b></div>";
@@ -780,6 +812,7 @@
         clearInterval(timer);
         timer = null;
       }
+      if ($("swing")) $("swing").textContent = "▶ 扫描";
       if ($("play")) $("play").textContent = step === caseData.iterations ? "↻ 回放" : "▶ 播放";
     }
     function update() {
@@ -826,6 +859,8 @@
               "%</td></tr>",
           )
           .join("");
+      } else if (tab === 3) {
+        updateComparison();
       } else {
         $("idx").textContent = "单元 " + (element + 1) + " / 50";
         $("details").innerHTML = gradients()
@@ -836,13 +871,18 @@
     }
     function mount() {
       stop();
-      $("portrait").hidden = tab !== 0;
+      $("portrait").hidden = tab !== 0 && tab !== 3;
       let [title, subtitle, tag, caption] = pages[tab];
       for (const id of ["title", "subtitle", "tag", "caption"])
         $(id).textContent = { title, subtitle, tag, caption }[id];
-      $("nav").innerHTML = ["拓扑优化", "悬臂梁", "梯度验证"]
+      $("nav").innerHTML = [
+        [3, "方向实验"],
+        [0, "拓扑优化"],
+        [1, "悬臂梁"],
+        [2, "梯度验证"],
+      ]
         .map(
-          (s, i) =>
+          ([i, s]) =>
             '<button data-key="' +
             i +
             '" aria-pressed="' +
@@ -974,6 +1014,8 @@
           force = +e.target.value;
           update();
         };
+      } else if (tab === 3) {
+        mountComparison();
       } else {
         let g = data.gradients;
         $("size").textContent = "10 × 5　/　中心差分 h = 10⁻⁵";
@@ -984,8 +1026,9 @@
         $("side").innerHTML =
           '<h3>所选单元的导数</h3><p>单位 N·mm，密度无量纲</p><div id="details"></div><hr><h3>全场相对误差</h3>' +
           pair("中心差分 / 解析", sci(g.fd_relative)) +
-          pair("JAX / 解析", g.jax_relative === null ? "本次未启用" : sci(g.jax_relative)) +
-          "<p>取差向量的二范数除以解析梯度的二范数。解析和差分使用稀疏求解，JAX 独立组装稠密矩阵。</p><hr><h3>验算设置</h3>" +
+          pair("JAX 稀疏 / 解析", g.implicit ? sci(g.implicit_relative) : "本次未启用") +
+          pair("JAX 稠密 / 解析", g.jax_relative === null ? "本次未启用" : sci(g.jax_relative)) +
+          "<p>取差向量的二范数除以解析梯度的二范数。稀疏 JAX 通过平衡方程隐式求导，稠密 JAX 用小网格独立核对。</p><hr><h3>验算设置</h3>" +
           pair("初始设计变量", "0.30 → 0.75") +
           pair("惩罚指数 p", "3") +
           pair("滤波半径", "1.6 个单元");
@@ -996,7 +1039,7 @@
           ) +
           note(
             "独立性边界",
-            "三种路线共享网格、单元矩阵和滤波权重。求导结果一致仍需用力平衡、能量恒等式、精确解等检查物理模型。",
+            "各路线共享网格、单元矩阵和滤波权重。求导结果一致仍需用力平衡、能量恒等式、精确解等检查物理模型。",
           );
         $("select").oninput = (e) => {
           element = +e.target.value - 1;
@@ -1152,6 +1195,11 @@
     }
     $("portrait").onclick = () => {
       stop();
+      if (tab === 3) {
+        const name = "directions-" + amount + "-" + angle + ".png";
+        directionCard().toBlob((b) => download(b, name));
+        return;
+      }
       const name = "comparison-" + shape + "-" + pct + ".png";
       portrait(caseData, frames).toBlob((blob) => download(blob, name));
     };
@@ -1164,6 +1212,7 @@
             "density-" + shape + "-" + pct + "-" + step,
             "beam-" + grid + "-" + force,
             "gradient-" + (element + 1),
+            "angle-" + amount + "-" + angle,
           ][tab] + ".png",
         ),
       );
@@ -1204,13 +1253,29 @@
       if (tab === 2) {
         let g = data.gradients;
         a = [
-          ["cell", "design", "analytical", "central_difference", ...(g.jax ? ["jax"] : [])],
-          ...g.hand.map((v, i) => [i + 1, g.x[i], v, g.fd[i], ...(g.jax ? [g.jax[i]] : [])]),
+          [
+            "cell",
+            "design",
+            "analytical",
+            "central_difference",
+            ...(g.jax ? ["jax_dense", "jax_sparse"] : []),
+          ],
+          ...g.hand.map((v, i) => [i + 1, g.x[i], v, g.fd[i], ...(g.jax ? [g.jax[i], g.implicit[i]] : [])]),
+        ];
+      }
+      if (tab === 3) {
+        a = [
+          ["angle_deg", "force_N", "fraction", "single_um", "joint_um", "change_percent"],
+          ...Array.from({ length: 181 }, (_, i) => {
+            const deg = i - 90,
+              [a, b] = pairCases().map((d) => microns(d, deg));
+            return [deg, 20, amount / 100, a, b, (b / a - 1) * 100];
+          }),
         ];
       }
       download(
         new Blob([a.map((r) => r.join(",")).join("\r\n")], { type: "text/csv" }),
-        ["history-" + shape + "-" + pct, "beam-" + force, "gradient"][tab] + ".csv",
+        ["history-" + shape + "-" + pct, "beam-" + force, "gradient", "directions-" + amount][tab] + ".csv",
       );
     };
     bind("nav", (v) => {

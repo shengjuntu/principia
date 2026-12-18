@@ -13,10 +13,12 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("experiments/compare.json"))
     parser.add_argument("--out", type=Path, default=Path("out/comparison"))
+    parser.add_argument("--engine", choices=("jax", "jax-sparse"), default="jax")
     args = parser.parse_args()
+    engine = args.engine
     base = json.loads(args.config.read_text(encoding="utf-8-sig"))
     info = {}
-    for method in ("analytical", "jax"):
+    for method in ("analytical", engine):
         cfg = {
             **base,
             "optimization": {**base.get("optimization", {}), "gradient": method},
@@ -24,7 +26,7 @@ def main():
         info[method] = run_case(cfg, args.out / method)
     with (
         np.load(args.out / "analytical/iterations.npz") as a,
-        np.load(args.out / "jax/iterations.npz") as b,
+        np.load(args.out / engine / "iterations.npz") as b,
     ):
         n = min(len(a["history"]), len(b["history"]))
         values = a["history"][:n, 1]
@@ -40,7 +42,7 @@ def main():
             "max_abs_last_design_gap": float(np.max(np.abs(a["last_x"] - b["last_x"]))),
         }
     comparison["passed"] = (
-        info["analytical"]["iterations"] == info["jax"]["iterations"]
+        info["analytical"]["iterations"] == info[engine]["iterations"]
         and all(r["stop"] == "change" for r in info.values())
         and comparison["max_relative_compliance_gap_on_common_steps"] < 1.0e-6
         and comparison["max_abs_last_design_gap"] < 1.0e-5

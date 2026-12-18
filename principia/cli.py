@@ -19,7 +19,7 @@ def main(argv=None):
     run.add_argument("--out", type=Path)
     run.add_argument(
         "--gradient",
-        choices=("analytical", "jax"),
+        choices=("analytical", "jax", "jax-sparse"),
         help="override the topology gradient engine",
     )
     for name in ["verify", "demo"]:
@@ -27,7 +27,7 @@ def main(argv=None):
             name,
             help="numerical checks"
             if name == "verify"
-            else "build six optimizations and an offline HTML report",
+            else "build nine optimizations and an offline HTML report",
         )
         parser.add_argument("--out", type=Path, default=Path("out") / name)
         parser.add_argument(

@@ -3,7 +3,7 @@
 import numpy as np
 
 
-def build_autodiff(d):
+def build_autodiff(d, forces=None, weights=None):
     s = d.system
     if len(s.force) > 1200:
         raise ValueError("JAX reference limited to 1200 DOF")
@@ -25,7 +25,8 @@ def build_autodiff(d):
         H = jnp.asarray(d.H.toarray())
         conn = jnp.asarray(s.grid.dofs)
         ff = jnp.asarray(s.free)
-        force = jnp.asarray(s.force)[ff]
+        force = jnp.asarray(s.force[:, None] if forces is None else forces)[ff]
+        w = jnp.asarray([1.0] if weights is None else weights)
 
         # Independent dense scatter-add (no SciPy sparse matrix or analytical gradient).
         def energy(z):
@@ -35,7 +36,7 @@ def build_autodiff(d):
             global_k = jnp.zeros((s.force.size, s.force.size), dtype=z.dtype)
             global_k = global_k.at[conn[:, :, None], conn[:, None, :]].add(blocks)
             u = jnp.linalg.solve(global_k[ff[:, None], ff[None, :]], force)
-            return force @ u
+            return jnp.sum((force * u) * w[None, :])
 
         differentiate = jax.value_and_grad(energy)
 

@@ -24,6 +24,7 @@ class Model:
     load: float = 20.0
     shape: str = "beam"
     loading: str = "edge"
+    patch_width: float | None = None
 
     def __post_init__(self):
         if self.shape not in ("beam", "bracket") or self.loading not in (
@@ -31,7 +32,11 @@ class Model:
             "patch",
         ):
             raise ValueError("shape: beam or bracket; loading: edge or patch")
+        if self.patch_width is not None and self.loading != "patch":
+            raise ValueError("patch_width requires patch loading")
         for k, v in asdict(self).items():
+            if k == "patch_width" and v is None:
+                continue
             if k in ("shape", "loading"):
                 continue
             check_number(v, k)
@@ -93,18 +98,40 @@ class System:
         return len(self.grid.cells)
 
 
+def distributed_patch(y, width):
+    """Integrate edge shape functions over a centered interval, even within an edge."""
+    extent = y[-1] - y[0]
+    if width > extent * (1.0 + 1e-12):
+        raise ValueError("patch_width exceeds the loaded edge")
+    a, b = (y[0] + y[-1] - width) / 2, (y[0] + y[-1] + width) / 2
+    start = np.maximum(y[:-1], a)
+    end = np.minimum(y[1:], b)
+    span = np.maximum(end - start, 0.0)
+    # Each linear shape function integrates exactly at the clipped midpoint.
+    t = ((start + end) / 2 - y[:-1]) / np.diff(y)
+    w = np.zeros_like(y, dtype=float)
+    w[:-1] += span * (1.0 - t)
+    w[1:] += span * t
+    if w.sum() <= 0:
+        raise ValueError("load patch is too narrow for this geometry")
+    return w / w.sum()
+
+
 def prepare(m: Model) -> System:
     mesh = structured_grid(m.nx, m.ny, m.width, m.height, m.shape == "bracket")
     x, y = mesh.xy.T
     clamped = np.flatnonzero(x == 0 if m.shape == "beam" else y == m.height)
     fixed = (2 * clamped[:, None] + np.array([0, 1])).ravel()
     edge = np.flatnonzero(x == m.width)
-    # Trapezoidal edge loads preserve total force and centroid.
-    if m.loading == "patch":
-        mid = len(edge) // 2
-        edge = edge[mid - 1 : mid + 2]
-    w = np.ones(len(edge))
-    w[[0, -1]] = 0.5
+    if m.patch_width is not None:
+        w = distributed_patch(y[edge], m.patch_width)
+    else:
+        # Keep v0.1's two-edge patch when no physical width is specified.
+        if m.loading == "patch":
+            mid = len(edge) // 2
+            edge = edge[mid - 1 : mid + 2]
+        w = np.ones(len(edge))
+        w[[0, -1]] = 0.5
     force = np.zeros(2 * len(x))
     force[2 * edge + 1] = -m.load * w / w.sum()
     free = np.setdiff1d(np.arange(len(force)), fixed)

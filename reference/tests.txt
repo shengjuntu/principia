@@ -17,8 +17,21 @@ test_input_validation (test_mechanics.TestQ4.test_input_validation) ... ok
 test_load_and_modulus_scaling (test_mechanics.TestQ4.test_load_and_modulus_scaling) ... ok
 test_reference_solutions (test_mechanics.TestQ4.test_reference_solutions) ... ok
 test_rigid_modes (test_mechanics.TestQ4.test_rigid_modes) ... ok
+test_all_engines_multi (test_multiple.TestMultiple.test_all_engines_multi) ... ok
+test_angular_superposition (test_multiple.TestMultiple.test_angular_superposition) ... ok
+test_implicit_without_dense_filter_above_limit (test_multiple.TestMultiple.test_implicit_without_dense_filter_above_limit) ... ok
+test_independent_case_exports (test_multiple.TestMultiple.test_independent_case_exports) ... ok
+test_invalid_loads (test_multiple.TestMultiple.test_invalid_loads) ... ok
+test_legacy_width_and_invalid_width (test_multiple.TestMultiple.test_legacy_width_and_invalid_width) ... ok
+test_load_opposites_do_not_cancel (test_multiple.TestMultiple.test_load_opposites_do_not_cancel) ... ok
+test_orthogonal_mean_is_rotation_invariant (test_multiple.TestMultiple.test_orthogonal_mean_is_rotation_invariant) ... ok
+test_patch_and_direction (test_multiple.TestMultiple.test_patch_and_direction) ... ok
+test_physical_patch_preserves_load_and_moment (test_multiple.TestMultiple.test_physical_patch_preserves_load_and_moment) ... ok
+test_single_factorization_and_direct_solutions (test_multiple.TestMultiple.test_single_factorization_and_direct_solutions) ... ok
+test_static_horizontal_has_no_beam_reference (test_multiple.TestMultiple.test_static_horizontal_has_no_beam_reference) ... ok
+test_weighted_objective_and_chain (test_multiple.TestMultiple.test_weighted_objective_and_chain) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 2.902s
+Ran 32 tests in 6.218s
 
 OK
