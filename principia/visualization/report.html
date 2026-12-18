@@ -526,6 +526,46 @@
         min-height: 263px;
       }
     }
+    #view.driftView {
+      aspect-ratio: 740/505;
+      min-height: 409px;
+    }
+    #controls.driftPanel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      font-size: 14px;
+    }
+    .driftInput {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .driftInput label { width: 62px }
+    .driftInput b { width: 66px; text-align: right; color: #0c564e }
+    .driftActions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px }
+    .driftActions button { padding: 8px 11px; font-size: 13px }
+    #canZero { min-height: 48px; color: #31535d }
+    @media (max-width: 1030px) {
+      header > div { gap: 4% }
+      .nav { gap: 14px }
+      .ver { display:none }
+    }
+    @media (max-width: 745px) {
+      .nav { gap: 5px }
+      .nav button { padding-inline: 1px; font-size: 13px }
+    }
+    @media (max-width: 680px) {
+      .ver { display:block }
+      .nav { gap: 4px; height:auto; flex-wrap: wrap }
+      .nav button { flex: 1 1 29%; padding: 7px 0; font-size: 14px }
+      #view.driftView { min-height: 375px }
+    }
+    @media (max-width: 370px) {
+      .driftInput { gap: 5px }
+      .driftInput input { width: 70px }
+      .ver { display:none }
+    }
   </style>
   <header>
     <div>
@@ -536,7 +576,7 @@
         >Principia
       </div>
       <nav class="nav" id="nav" aria-label="实验"></nav>
-      <div class="ver">变分力学实验室　v0.3.0</div>
+      <div class="ver">变分力学实验室　v0.4.0</div>
     </div>
   </header>
   <main>
@@ -577,7 +617,7 @@
       mut = "#556d7c";
     const sci = (x) => Number(x).toExponential(2),
       fix = (x, k = 4) => Number(x).toFixed(k);
-    let tab = 4,
+    let tab = 5,
       shape = "bracket",
       pct = 25,
       step = 0,
@@ -843,10 +883,12 @@
       } else if (tab === 1) drawBeam();
       else if (tab === 3) drawComparison();
       else if (tab === 4) drawPlate();
+      else if (tab === 5) drawDrift();
       else drawGrad();
     }
     /*__DIRECTIONS__*/
     /*__PLATES__*/
+    /*__DRIFT__*/
     const pages = [
       ["材料应该留在哪里？", "固定支座和载荷，在相同用料下寻找变形更小的结构。", "SIMP", "材料分布"],
       ["悬臂梁会弯曲多少？", "调整端面载荷，比较平面应力有限元与欧拉–伯努利梁理论。", "Q4", "变形与等效应力"],
@@ -862,6 +904,12 @@
         "同样的材料预算，改变导热与刚度的权重，观察温度和位移。",
         "Q4",
         "导热板 · 120 × 60 mm",
+      ],
+      [
+        "力一直向下，加热能让板往上抬吗？",
+        "让两片加热器分配同一份功率，观察加载区向哪个方向移动。",
+        "ΔT",
+        "热膨胀 · 120 × 60 mm",
       ],
     ];
     function pair(k, v) {
@@ -909,6 +957,7 @@
         clearInterval(timer);
         timer = null;
       }
+      if ($("sweepSplit")) $("sweepSplit").textContent = "▶ 扫描";
       if ($("swing")) $("swing").textContent = "▶ 扫描";
       if ($("play")) $("play").textContent = step === caseData.iterations ? "↻ 回放" : "▶ 播放";
     }
@@ -960,6 +1009,8 @@
         updateComparison();
       } else if (tab === 4) {
         updatePlate();
+      } else if (tab === 5) {
+        updateDrift();
       } else {
         $("idx").textContent = "单元 " + (element + 1) + " / 50";
         $("details").innerHTML = gradients()
@@ -970,13 +1021,16 @@
     }
     function mount() {
       stop();
-      $("portrait").hidden = tab !== 0 && tab !== 3 && tab !== 4;
+      $("portrait").hidden = tab !== 0 && tab !== 3 && tab !== 4 && tab !== 5;
       $("plateModes").innerHTML = "";
+      $("view").classList.toggle("driftView", tab === 5);
+      $("controls").classList.toggle("driftPanel", tab === 5);
       $("view").classList.toggle("heatView", tab === 4);
       let [title, subtitle, tag, caption] = pages[tab];
       for (const id of ["title", "subtitle", "tag", "caption"])
         $(id).textContent = { title, subtitle, tag, caption }[id];
       $("nav").innerHTML = [
+        [5, "热漂移"],
         [4, "导热板"],
         [3, "方向实验"],
         [0, "拓扑优化"],
@@ -1120,6 +1174,8 @@
         mountComparison();
       } else if (tab === 4) {
         mountPlate();
+      } else if (tab === 5) {
+        mountDrift();
       } else {
         let g = data.gradients;
         $("size").textContent = "10 × 5　/　中心差分 h = 10⁻⁵";
@@ -1299,6 +1355,11 @@
     }
     $("portrait").onclick = () => {
       stop();
+      if (tab === 5) {
+        const name = "drift-" + driftPower + "W.png";
+        driftCard().toBlob((b) => download(b, name));
+        return;
+      }
       if (tab === 4) {
         const name = "heat-" + plateMethod + "-" + (heatPct || 100) + "-" + watts + "W.png";
         plateCard().toBlob((b) => download(b, name));
@@ -1323,6 +1384,7 @@
             "gradient-" + (element + 1),
             "angle-" + amount + "-" + angle,
             "plate-" + plateMode + "-" + plateMethod + "-" + heatPct + "-" + watts + "W",
+            "drift-field-" + driftPower + "W-" + fix(100 * split, 2),
           ][tab] + ".png",
         ),
       );
@@ -1384,6 +1446,7 @@
         ];
       }
       if (tab === 4) a = plateCSV();
+      if (tab === 5) a = driftCSV();
       download(
         new Blob([a.map((r) => r.join(",")).join("\r\n")], { type: "text/csv" }),
         [
@@ -1392,6 +1455,7 @@
           "gradient",
           "directions-" + amount,
           "plates-" + watts + "W",
+          "drift-" + driftPower + "W",
         ][tab] + ".csv",
       );
     };

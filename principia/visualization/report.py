@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..drift import study_drift
 from ..experiments import run_case, write_json
 from ..plate import plate_configs, study
 from ..validation.checks import verify
@@ -47,6 +48,11 @@ def joint_configs():
 def collect(folder):
     folder = Path(folder)
     report = json.loads((folder / "verification.json").read_text(encoding="utf-8"))
+    path = folder / "drift" / "mesh-48"
+    drift = json.loads((path / "summary.json").read_text(encoding="utf-8"))
+    with np.load(path / "basis.npz") as basis:
+        drift["rise"] = basis["rise"].round(8).tolist()
+    report["drift"] = drift
     report["plates"] = {}
     for name, _ in plate_configs():
         loc = folder / "plates" / name
@@ -92,16 +98,12 @@ def render(folder):
     folder = Path(folder)
     data = collect(folder)
     content = Path(__file__).with_name("report.html").read_text(encoding="utf-8")
-    directions = Path(__file__).with_name("directions.js").read_text(encoding="utf-8")
-    if content.count("/*__DIRECTIONS__*/") != 1:
-        raise ValueError("missing directions script placeholder")
-    content = content.replace("/*__DIRECTIONS__*/", directions)
-    if content.count("/*__PLATES__*/") != 1:
-        raise ValueError("missing thermal script placeholder")
-    content = content.replace(
-        "/*__PLATES__*/",
-        Path(__file__).with_name("plates.js").read_text(encoding="utf-8"),
-    )
+    for name in ("directions", "plates", "drift"):
+        marker = "/*__" + name.upper() + "__*/"
+        if content.count(marker) != 1:
+            raise ValueError(f"missing {name} script placeholder")
+        js = Path(__file__).with_name(name + ".js").read_text(encoding="utf-8")
+        content = content.replace(marker, js)
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     if content.count("null /*__DATA__*/") != 1:
         raise ValueError("report template requires a single data placeholder")
@@ -132,4 +134,5 @@ def build(folder, with_jax=False):
             flush=True,
         )
     study(folder / "plates")
+    study_drift(folder / "drift")
     return render(folder)

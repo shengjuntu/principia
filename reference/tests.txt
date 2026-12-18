@@ -4,6 +4,20 @@ test_dense_limit (test_design.TestOptimization.test_dense_limit) ... ok
 test_filter_chain (test_design.TestOptimization.test_filter_chain) ... ok
 test_invalid_parameters (test_design.TestOptimization.test_invalid_parameters) ... ok
 test_oc_budget_and_step (test_design.TestOptimization.test_oc_budget_and_step) ... ok
+test_bad_config (test_drift.TestActuation.test_bad_config) ... ok
+test_forward_and_nonzero_target (test_drift.TestActuation.test_forward_and_nonzero_target) ... ok
+test_inverse_roundtrip (test_drift.TestActuation.test_inverse_roundtrip) ... ok
+test_inverse_saturation_and_flat_response (test_drift.TestActuation.test_inverse_saturation_and_flat_response) ... ok
+test_optional_joint_postcheck_preserves_objective (test_drift.TestActuation.test_optional_joint_postcheck_preserves_objective) ... ok
+test_power_zero_and_low_power (test_drift.TestActuation.test_power_zero_and_low_power) ... ok
+test_coupled_autodiff (test_drift.TestExpansion.test_coupled_autodiff) ... ok
+test_energy_on_fully_restrained_plate (test_drift.TestExpansion.test_energy_on_fully_restrained_plate) ... ok
+test_invalid_load_or_temperature_shape (test_drift.TestExpansion.test_invalid_load_or_temperature_shape) ... ok
+test_mirror_heaters_and_off_node_integration (test_drift.TestExpansion.test_mirror_heaters_and_off_node_integration) ... ok
+test_no_rigid_work_from_internal_thermal_forces (test_drift.TestExpansion.test_no_rigid_work_from_internal_thermal_forces) ... ok
+test_patch_and_derivative_verification (test_drift.TestExpansion.test_patch_and_derivative_verification) ... ok
+test_signed_gradient_with_conductivity_and_thermal_load_terms (test_drift.TestExpansion.test_signed_gradient_with_conductivity_and_thermal_load_terms) ... ok
+test_zero_coefficient_matches_elasticity (test_drift.TestExpansion.test_zero_coefficient_matches_elasticity) ... ok
 test_cli (test_experiments.TestFiles.test_cli) ... ok
 test_demo_cases (test_experiments.TestFiles.test_demo_cases) ... ok
 test_equal_volume_sheet (test_experiments.TestFiles.test_equal_volume_sheet) ... ok
@@ -49,6 +63,6 @@ test_directional_difference (test_thermal.TestSensitivities.test_directional_dif
 test_normalization_and_endpoints (test_thermal.TestSensitivities.test_normalization_and_endpoints) ... ok
 
 ----------------------------------------------------------------------
-Ran 49 tests in 10.314s
+Ran 63 tests in 16.942s
 
 OK

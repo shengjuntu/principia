@@ -155,12 +155,15 @@ def verify(with_jax=False):
         beam.append(row)
     bending = [bending_check(n) for n in [2, 4, 8, 16]]
     gradients = check_derivatives(with_jax)
+    from .expansion import verify_expansion
     from .heat import verify_heat
 
     heat, heat_flags = verify_heat(with_jax)
+    expansion, expansion_flags = verify_expansion(with_jax)
     multi = check_multiple(with_jax)
     flags = {
         **heat_flags,
+        **expansion_flags,
         "multi_gradient": multi["directional_fd_relative"] < 1.0e-5,
         "directional_response": max(
             multi[k] for k in ("sweep_relative", "reciprocity_error", "residual")
@@ -196,6 +199,7 @@ def verify(with_jax=False):
     return {
         "multi": multi,
         "thermal": heat,
+        "expansion": expansion,
         "beam": beam,
         "bending": bending,
         "gradients": gradients,

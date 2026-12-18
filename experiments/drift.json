@@ -1,0 +1,27 @@
+{
+  "kind": "drift",
+  "model": {
+    "nx": 96,
+    "ny": 48,
+    "width": 120.0,
+    "height": 60.0,
+    "thickness": 4.0,
+    "loading": "patch",
+    "patch_width": 10.0,
+    "load": 20.0,
+    "young": 70000.0,
+    "nu": 0.3
+  },
+  "thermal": {
+    "power_w": 12.0,
+    "sink_c": 25.0,
+    "source_width": 10.0,
+    "conductivity": 200.0
+  },
+  "actuation": {
+    "offset_mm": 25.0,
+    "expansion_per_k": 2.3e-05,
+    "target_y_um": 0.0,
+    "lower_fraction": null
+  }
+}

@@ -34,6 +34,10 @@ def save_table(path, names, values):
 
 def run_case(config, folder):
     """Run one static or optimal-design case. All reported fields use the final design."""
+    if isinstance(config, dict) and config.get("kind") == "drift":
+        from .drift import run_drift
+
+        return run_drift(config, folder)
     if isinstance(config, dict) and config.get("kind") in (
         "heat",
         "heat_topology",
@@ -43,7 +47,9 @@ def run_case(config, folder):
 
         return run_plate(config, folder)
     if not isinstance(config, dict) or config.get("kind") not in ("static", "topology"):
-        raise ValueError("kind must be static, topology, heat, heat_topology or joint")
+        raise ValueError(
+            "kind must be static, topology, heat, heat_topology, joint or drift"
+        )
     topo = config["kind"] == "topology"
     keys = {"kind", "model", "loads"} | ({"design", "optimization"} if topo else set())
     extra = config.keys() - keys
@@ -230,4 +236,53 @@ def save_fields(folder, s, a, rho):
         stress=a.stress,
         vm=a.mises,
         rho=rho,
+    )
+
+
+def save_expanded(folder, s, state):
+    """Report physical external loads and equivalent initial-strain loads separately."""
+    save_table(
+        folder / "expanded-nodes.csv",
+        [
+            "x_mm",
+            "y_mm",
+            "ux_mm",
+            "uy_mm",
+            "fx_N",
+            "fy_N",
+            "thermal_fx_N",
+            "thermal_fy_N",
+            "rx_N",
+            "ry_N",
+        ],
+        np.column_stack(
+            [
+                s.grid.xy,
+                *[
+                    a.reshape(-1, 2)
+                    for a in (
+                        state.displacement,
+                        s.force,
+                        state.thermal_force,
+                        state.reactions,
+                    )
+                ],
+            ]
+        ),
+    )
+    save_table(
+        folder / "expanded-stress.csv",
+        ["cx_mm", "cy_mm", "sx_MPa", "sy_MPa", "txy_MPa", "vm_MPa"],
+        np.column_stack([s.grid.centers, state.stress, state.mises]),
+    )
+    np.savez_compressed(
+        folder / "expanded.npz",
+        xy=s.grid.xy,
+        cells=s.grid.cells,
+        displacement=state.displacement,
+        thermal_force=state.thermal_force,
+        force=s.force,
+        reactions=state.reactions,
+        stress=state.stress,
+        vm=state.mises,
     )

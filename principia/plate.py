@@ -13,10 +13,11 @@ from .differentiation.thermal import (
     make_heat_evaluator,
     thermal_design,
 )
-from .experiments import save_fields, save_table, write_json
+from .experiments import save_expanded, save_fields, save_table, write_json
 from .optimization.design import create_design
 from .optimization.oc import Parameters, iterate
 from .physics.elasticity import Model, check_number, prepare
+from .physics.expansion import probe, solve_expanded
 from .physics.loads import parse_loads, prepare_loads
 from .physics.thermal import Thermal, heat_metrics, prepare_heat, solve_heat
 from .validation.checks import metrics
@@ -73,7 +74,7 @@ def run_plate(config, folder):
     if kind != "heat":
         keys.update(["design", "optimization"])
     if joint:
-        keys.update(["loads", "thermal_weight"])
+        keys.update(["loads", "thermal_weight", "expansion_per_k"])
     if config.keys() - keys:
         raise ValueError(f"unknown settings {sorted(config.keys() - keys)}")
     if not isinstance(config.get("model"), dict) or not isinstance(
@@ -100,6 +101,11 @@ def run_plate(config, folder):
         resolved["optimization"] = asdict(params)
         resolved["design"] = {"radius": config.get("design", {}).get("radius", 1.6)}
         if joint:
+            if "expansion_per_k" in config:
+                check_number(config["expansion_per_k"], "expansion_per_k")
+                resolved["expansion_per_k"] = stats["expansion_per_k"] = config[
+                    "expansion_per_k"
+                ]
             weight = config.get("thermal_weight", 0.5)
             check_number(weight, "thermal_weight")
             if not 0 <= weight <= 1:
@@ -179,6 +185,23 @@ def run_plate(config, folder):
             save_fields(path, loaded, a, rho)
             row = metrics(loaded, a)
             row.update(angle_deg=case.angle_deg, weight=float(w[i]))
+            if "expansion_per_k" in config:
+                hot = solve_expanded(
+                    loaded, state.rise, config["expansion_per_k"], d.scale(rho)
+                )
+                save_expanded(path, loaded, hot)
+                measured = probe(s)
+                cold_xy = 1000 * (measured @ a.displacement)
+                hot_xy = 1000 * (measured @ hot.displacement)
+                row.update(
+                    cold_x_um=float(cold_xy[0]),
+                    cold_y_um=float(cold_xy[1]),
+                    expanded_x_um=float(hot_xy[0]),
+                    expanded_y_um=float(hot_xy[1]),
+                    expanded_residual=hot.residual,
+                    expanded_energy_Nmm=hot.strain_energy,
+                    expanded_peak_center_vm_mpa=float(hot.mises.max()),
+                )
             per_case.append(row)
         save_table(
             folder / "loads.csv", per_case[0].keys(), (row.values() for row in per_case)
@@ -188,7 +211,11 @@ def run_plate(config, folder):
             weighted_displacement_mm=mech.compliance / m.load,
             load_cases=per_case,
             mechanical_dofs=len(s.force),
-            residual=max(mech.residual, state.residual),
+            residual=max(
+                mech.residual,
+                state.residual,
+                max(r.get("expanded_residual", 0) for r in per_case),
+            ),
         )
         val = (1 - weight) * mech.compliance / mref + weight * state.compliance / tref
     else:

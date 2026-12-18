@@ -84,7 +84,7 @@ def element(dx, dy, thickness, conductivity):
     return k * thickness * (conductivity / 1000) * dx * dy / 4
 
 
-def prepare_heat(s, spec):
+def prepare_heat(s, spec, *, offset=0.0):
     """The mechanical mesh supplies geometry and the clamped isothermal edge."""
     m = s.model
     grid = replace(s.grid, dofs=s.grid.cells)
@@ -94,7 +94,7 @@ def prepare_heat(s, spec):
     span = y[edge[-1]] - y[edge[0]]
     width = spec.source_width if spec.source_width is not None else span
     heat = np.zeros(len(x))
-    heat[edge] = spec.power_w * distributed_patch(y[edge], width)
+    heat[edge] = spec.power_w * distributed_patch(y[edge], width, offset)
     free = np.setdiff1d(np.arange(len(x)), fixed)
     dx, dy = m.width / m.nx, m.height / m.ny
     return HeatSystem(

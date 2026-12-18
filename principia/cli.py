@@ -25,6 +25,10 @@ def main(argv=None):
     run.add_argument(
         "--optimizer", choices=("oc", "mma"), help="override the density optimizer"
     )
+    drift = commands.add_parser(
+        "drift", help="compare heater splits across four plate meshes"
+    )
+    drift.add_argument("--out", type=Path, default=Path("out/drift"))
     for name in ["verify", "demo", "plates"]:
         parser = commands.add_parser(
             name,
@@ -65,6 +69,10 @@ def main(argv=None):
             print(json.dumps(info, indent=2))
             if info["residual"] > 1e-6:
                 return 1
+        elif args.command == "drift":
+            from .drift import study_drift
+
+            print(study_drift(args.out))
         elif args.command == "plates":
             from .plate import study
 

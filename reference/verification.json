@@ -35,6 +35,15 @@
       "jax-sparse_value": 9.547918011776346e-15
     }
   },
+  "expansion": {
+    "free_max_error_mm": 5.134781488891349e-16,
+    "free_max_stress_mpa": 1.0373923942097463e-12,
+    "held_reference_mpa": -69.00000000000001,
+    "held_max_error_mpa": 1.4210854715202004e-14,
+    "vertical_mm": -0.013800873764053423,
+    "fd_relative": 7.492580486824821e-09,
+    "jax_relative": 9.750207269980071e-14
+  },
   "beam": [
     {
       "cells": 40,
@@ -404,6 +413,10 @@
     "heat_ad": true,
     "joint_gradient": true,
     "joint_ad": true,
+    "free_expansion": true,
+    "restrained_expansion": true,
+    "drift_gradient": true,
+    "drift_ad": true,
     "multi_gradient": true,
     "directional_response": true,
     "equilibrium": true,

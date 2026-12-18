@@ -98,12 +98,16 @@ class System:
         return len(self.grid.cells)
 
 
-def distributed_patch(y, width):
-    """Integrate edge shape functions over a centered interval, even within an edge."""
+def distributed_patch(y, width, offset=0.0):
+    """Integrate edge shape functions over an offset interval, even within an edge."""
     extent = y[-1] - y[0]
-    if width > extent * (1.0 + 1e-12):
+    if (
+        not np.isfinite([offset, width]).all()
+        or width <= 0
+        or width + 2 * abs(offset) > extent * (1.0 + 1e-12)
+    ):
         raise ValueError("patch_width exceeds the loaded edge")
-    a, b = (y[0] + y[-1] - width) / 2, (y[0] + y[-1] + width) / 2
+    a, b = (y[0] + y[-1] - width) / 2 + offset, (y[0] + y[-1] + width) / 2 + offset
     start = np.maximum(y[:-1], a)
     end = np.minimum(y[1:], b)
     span = np.maximum(end - start, 0.0)
