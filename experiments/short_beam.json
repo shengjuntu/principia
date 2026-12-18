@@ -1,0 +1,10 @@
+{
+  "kind": "topology",
+  "model": {
+    "shape": "beam", "loading": "patch", "nx": 80, "ny": 40,
+    "width": 160, "height": 80, "thickness": 4,
+    "young": 70000, "nu": 0.3, "load": 20
+  },
+  "design": {"radius": 1.65, "power": 3, "floor": 0.000001},
+  "optimization": {"fraction": 0.40, "iterations": 700, "tolerance": 0.01, "move": 0.18}
+}

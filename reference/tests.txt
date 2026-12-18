@@ -1,0 +1,24 @@
+test_analytic_gradient (test_design.TestOptimization.test_analytic_gradient) ... ok
+test_backend_parity (test_design.TestOptimization.test_backend_parity) ... ok
+test_dense_limit (test_design.TestOptimization.test_dense_limit) ... ok
+test_filter_chain (test_design.TestOptimization.test_filter_chain) ... ok
+test_invalid_parameters (test_design.TestOptimization.test_invalid_parameters) ... ok
+test_oc_budget_and_step (test_design.TestOptimization.test_oc_budget_and_step) ... ok
+test_cli (test_experiments.TestFiles.test_cli) ... ok
+test_demo_cases (test_experiments.TestFiles.test_demo_cases) ... ok
+test_equal_volume_sheet (test_experiments.TestFiles.test_equal_volume_sheet) ... ok
+test_export_and_replay (test_experiments.TestFiles.test_export_and_replay) ... ok
+test_reject_ignored_setting (test_experiments.TestFiles.test_reject_ignored_setting) ... ok
+test_active_cells (test_mechanics.TestQ4.test_active_cells) ... ok
+test_affine_patch (test_mechanics.TestQ4.test_affine_patch) ... ok
+test_affine_strains_on_rectangle (test_mechanics.TestQ4.test_affine_strains_on_rectangle) ... ok
+test_global_equilibrium (test_mechanics.TestQ4.test_global_equilibrium) ... ok
+test_input_validation (test_mechanics.TestQ4.test_input_validation) ... ok
+test_load_and_modulus_scaling (test_mechanics.TestQ4.test_load_and_modulus_scaling) ... ok
+test_reference_solutions (test_mechanics.TestQ4.test_reference_solutions) ... ok
+test_rigid_modes (test_mechanics.TestQ4.test_rigid_modes) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.902s
+
+OK

@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Principia · 变分力学实验室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f5f7;
+      color: #152d3c;
+      font:
+        15px/1.6 "Segoe UI",
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: #102838;
+      color: white;
+    }
+    header > div,
+    main {
+      max-width: 1220px;
+      margin: auto;
+      padding: 0 32px;
+    }
+    header > div,
+    .row,
+    .logo,
+    .nav,
+    .tabs,
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header > div {
+      height: 74px;
+      gap: 6%;
+    }
+    .logo {
+      font: 600 29px Georgia;
+      letter-spacing: -0.7px;
+    }
+    .logo svg {
+      width: 37px;
+    }
+    .ver {
+      margin-left: auto;
+      color: #b1c6d3;
+      font-size: 13px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      cursor: pointer;
+      accent-color: #067c72;
+    }
+    button,
+    select {
+      color: inherit;
+      border: 1px solid #d6e0e5;
+      border-radius: 7px;
+      background: white;
+      padding: 7px 13px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    button:hover,
+    select:hover {
+      border-color: #16867d;
+      color: #057268;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #ed9745;
+      outline-offset: 3px;
+    }
+    .nav {
+      height: 100%;
+      gap: 24px;
+    }
+    .nav button {
+      background: none;
+      border: none;
+      height: 100%;
+      padding: 5px 4px 0;
+      border-bottom: 4px solid transparent;
+      color: #bdd1db;
+      border-radius: 0;
+      font-size: 15px;
+    }
+    .nav button.on {
+      color: white;
+      border-color: #60d7b3;
+      font-weight: 600;
+    }
+    .nav button:hover {
+      color: white;
+    }
+    main {
+      padding-top: 27px;
+      padding-bottom: 50px;
+    }
+    .row {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .intro {
+      margin-bottom: 20px;
+      align-items: flex-end;
+    }
+    .intro p {
+      margin: 5px 0 0;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 29px;
+      letter-spacing: -0.5px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    p,
+    .muted,
+    .small {
+      color: #506877;
+    }
+    .small,
+    .legend {
+      font-size: 13px;
+    }
+    .mono {
+      font-family: Consolas, monospace;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.95fr) minmax(315px, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #d8e2e8;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px #26384b04;
+    }
+    .heading,
+    .controls {
+      padding: 16px 21px;
+    }
+    .heading {
+      border-bottom: 1px solid #dfe7ea;
+      min-height: 63px;
+    }
+    .heading h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mark {
+      color: #077267;
+      background: #e3f6f0;
+      font:
+        600 13px Consolas,
+        monospace;
+      padding: 6px;
+      border-radius: 5px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .plot {
+      background: #fbfdff;
+    }
+    #view {
+      aspect-ratio: 740/436;
+    }
+    .controls {
+      border-top: 1px solid #dfe7ea;
+      min-height: 76px;
+    }
+    .controls input {
+      flex: 1;
+      min-width: 50px;
+    }
+    .primary {
+      border: 0;
+      color: white;
+      background: #08776b;
+      font-weight: 600;
+      padding: 10px 19px;
+    }
+    .primary:hover {
+      color: white;
+      background: #045a51;
+    }
+    aside {
+      padding: 20px 22px;
+    }
+    .tabs {
+      gap: 4px;
+      padding: 4px;
+      background: #edf2f5;
+      border-radius: 9px;
+      margin: 6px 0 14px;
+    }
+    .tabs button {
+      background: transparent;
+      flex: 1;
+      border: 1px solid transparent;
+      padding: 6px 4px;
+      color: #405970;
+    }
+    .tabs .on {
+      background: #fff;
+      color: #016f62;
+      font-weight: bold;
+      border-color: #d6e2e3;
+      box-shadow: 0 1px 3px #1c34440d;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #dfe7ea;
+      margin: 17px 0;
+    }
+    .metric {
+      font-size: 31px;
+      line-height: 1.55;
+      font-weight: 650;
+      color: #0c3446;
+      letter-spacing: -0.4px;
+    }
+    .num {
+      font-weight: 600;
+      color: #04746a;
+    }
+    .metric small {
+      font-size: 14px;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pair {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .pair span {
+      color: #506877;
+    }
+    .pair b {
+      font-weight: 600;
+    }
+    #trend {
+      margin-top: 4px;
+      height: 88px;
+    }
+    .note {
+      margin-top: 17px;
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .note p,
+    aside p {
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    .note h3 {
+      color: #0a6e64;
+    }
+    footer {
+      margin-top: 17px;
+      color: #5e7481;
+      font-size: 13px;
+    }
+    .files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .counter {
+      min-width: 86px;
+      text-align: right;
+      font-size: 13px;
+    }
+    table {
+      width: 100%;
+      font-size: 13px;
+      border-collapse: collapse;
+      text-align: right;
+      margin: 10px 0 15px;
+    }
+    td,
+    th {
+      padding: 7px 4px;
+      border-bottom: 1px solid #e6ecef;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    tr.chosen {
+      color: #05766a;
+      background: #edf9f7;
+    }
+    code {
+      color: #13526d;
+    }
+    @media (max-width: 850px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .note {
+        grid-template-columns: 1fr;
+      }
+      .ver {
+        display: none;
+      }
+      header > div {
+        justify-content: space-between;
+      }
+      main,
+      header > div {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .heading,
+      .controls {
+        padding: 13px;
+      }
+      .nav {
+        gap: 12px;
+      }
+      .intro h1 {
+        font-size: 25px;
+      }
+      .intro {
+        gap: 14px;
+      }
+    }
+    @media (max-width: 560px) {
+      header > div {
+        height: auto;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 12px;
+      }
+      .logo {
+        font-size: 25px;
+      }
+      .ver {
+        display: block;
+        font-size: 12px;
+      }
+      .nav {
+        order: 3;
+        justify-content: space-between;
+        width: 100%;
+        height: 47px;
+      }
+      .files button {
+        font-size: 13px;
+        padding: 8px 9px;
+      }
+      .intro p {
+        font-size: 14px;
+      }
+      .controls {
+        gap: 5px;
+      }
+      .controls button {
+        padding: 8px 10px;
+      }
+      .counter {
+        min-width: 62px;
+      }
+      #view {
+        aspect-ratio: 400/360;
+      }
+      .heading h2 {
+        font-size: 15px;
+      }
+      .heading {
+        gap: 6px;
+      }
+      .heading .small {
+        font-size: 12px;
+      }
+      main {
+        padding-top: 19px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <div class="logo">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#77dfc1" stroke-width="2.6" stroke-linejoin="round">
+          <path d="M4 37L15 7H36L40 37H4L36 7M15 7L22 37 40 37 15 7Z" />
+          <circle cx="15" cy="7" r="3" fill="#77dfc1" /></svg
+        >Principia
+      </div>
+      <nav class="nav" id="nav" aria-label="实验"></nav>
+      <div class="ver">变分力学实验室　v0.1.0</div>
+    </div>
+  </header>
+  <main>
+    <div class="row intro">
+      <div>
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+      <div class="files">
+        <button id="portrait" class="primary">竖屏对比图 ↓</button><button id="png">保存图像 ↓</button
+        ><button id="csv">导出数据 ↓</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="card">
+        <div class="heading row">
+          <h2><span class="mark" id="tag"></span><span id="caption"></span></h2>
+          <span id="size" class="small mono"></span>
+        </div>
+        <div class="plot"><canvas id="view" aria-label="计算结果"></canvas></div>
+        <div id="controls" class="controls row"></div>
+      </section>
+      <aside id="side" class="card"></aside>
+    </div>
+    <div id="notes" class="card note"></div>
+    <footer>
+      Principia　/　离线计算回放　·　数据来自 Python 求解器，所有长度用 mm，载荷用 N。仿真用于教学与算法验证。
+    </footer>
+  </main>
+  <script>
+    const data = null /*__DATA__*/;
+    const $ = (id) => document.getElementById(id);
+    const te = "#087c71",
+      ink = "#153648",
+      coral = "#e3603f",
+      mut = "#556d7c";
+    const sci = (x) => Number(x).toExponential(2),
+      fix = (x, k = 4) => Number(x).toFixed(k);
+    let tab = 0,
+      shape = "bracket",
+      pct = 25,
+      step = 0,
+      timer = null,
+      caseData,
+      frames,
+      grid = 3,
+      force = 20,
+      element = 22,
+      showMesh = false;
+    let c, W, H;
+    function init(canvas) {
+      let r = canvas.getBoundingClientRect(),
+        s = Math.max(2, window.devicePixelRatio || 1);
+      W = r.width;
+      H = r.height;
+      canvas.width = Math.round(W * s);
+      canvas.height = Math.round(H * s);
+      c = canvas.getContext("2d");
+      c.scale(s, s);
+      c.fillStyle = "#fff";
+      c.fillRect(0, 0, W, H);
+    }
+    function line(x, y, X, Y, col = ink, w = 1, dash = []) {
+      c.beginPath();
+      c.setLineDash(dash);
+      c.moveTo(x, y);
+      c.lineTo(X, Y);
+      c.strokeStyle = col;
+      c.lineWidth = w;
+      c.stroke();
+      c.setLineDash([]);
+    }
+    function label(v, x, y, s = 13, col = mut, align = "center", weight = 500) {
+      c.fillStyle = col;
+      c.font = weight + " " + s + 'px "Segoe UI","Microsoft YaHei",sans-serif';
+      c.textAlign = align;
+      c.textBaseline = "middle";
+      c.fillText(v, x, y);
+    }
+    function dot(x, y, r, col = te) {
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.fill();
+    }
+    function graphpaper() {
+      c.fillStyle = "#f9fcfd";
+      c.fillRect(0, 0, W, H);
+      c.fillStyle = "#dae5e9";
+      for (let i = 12; i < W; i += 18) for (let j = 12; j < H; j += 18) c.fillRect(i, j, 1.2, 1.2);
+    }
+    function support(x, y, l, horizontal) {
+      c.save();
+      c.translate(x, y);
+      if (horizontal) c.rotate(Math.PI / 2);
+      line(0, 0, 0, l, ink, 3);
+      for (let i = 0; i < l; i += 6) line(-8, i + 5, 0, i, ink, 1.3);
+      c.restore();
+    }
+    function arrow(x, y, l = 42) {
+      line(x, y - l, x, y - 4, coral, 3);
+      c.fillStyle = coral;
+      c.beginPath();
+      c.moveTo(x, y + 3);
+      c.lineTo(x - 6, y - 9);
+      c.lineTo(x + 6, y - 9);
+      c.fill();
+    }
+    function scaleLegend(x, y, w, cols, head, a, b) {
+      let g = c.createLinearGradient(x, y, x + w, y);
+      cols.forEach((v, i) => g.addColorStop(i / (cols.length - 1), v));
+      c.fillStyle = g;
+      c.fillRect(x, y, w, 9);
+      label(head, x + w / 2, y - 14, 12, ink);
+      label(a, x, y + 23, 12, mut, "left");
+      label(b, x + w, y + 23, 12, mut, "right");
+    }
+    function pick() {
+      caseData = data.cases[shape + "-" + pct];
+      frames = atob(caseData.frames);
+      step = caseData.iterations;
+    }
+    function drawTopo() {
+      const d = caseData,
+        m = d.model,
+        L = shape === "bracket",
+        nx = m.nx,
+        ny = m.ny;
+      const u = Math.min((W - (W < 500 ? 90 : 154)) / nx, (H - 124) / ny),
+        width = nx * u,
+        height = ny * u;
+      let x = (W - width) / 2 - (W < 500 ? 5 : 12),
+        y = (H - height) / 2 - 7;
+      const bx = x + width,
+        by = y + height,
+        top = step * d.cells;
+      // One pixel per finite element, then nearest-neighbour scaling.
+      const off = document.createElement("canvas");
+      off.width = nx;
+      off.height = ny;
+      const ctx = off.getContext("2d"),
+        im = ctx.createImageData(nx, ny);
+      d.active.forEach((num, i) => {
+        let p = ((ny - 1 - Math.floor(num / nx)) * nx + (num % nx)) * 4,
+          v = frames.charCodeAt(top + i) / 255;
+        im.data[p] = 239 - 231 * v;
+        im.data[p + 1] = 245 - 161 * v;
+        im.data[p + 2] = 245 - 156 * v;
+        im.data[p + 3] = 255;
+      });
+      ctx.putImageData(im, 0, 0);
+      c.imageSmoothingEnabled = false;
+      c.drawImage(off, x, y, width, height);
+      if (showMesh) {
+        for (let i = 0; i <= nx; i++)
+          line(x + i * u, L && i > nx * 0.4 ? y + 0.6 * height : y, x + i * u, by, "#50778842", 0.55);
+        for (let j = 0; j <= ny; j++)
+          line(x, y + j * u, L && j < ny * 0.6 ? x + 0.4 * width : bx, y + j * u, "#50778842", 0.55);
+      }
+      c.beginPath();
+      c.moveTo(x, y);
+      if (L) {
+        c.lineTo(x + width * 0.4, y);
+        c.lineTo(x + width * 0.4, y + 0.6 * height);
+        c.lineTo(bx, y + 0.6 * height);
+      } else c.lineTo(bx, y);
+      c.lineTo(bx, by);
+      c.lineTo(x, by);
+      c.closePath();
+      c.strokeStyle = "#6b879b";
+      c.lineWidth = 1.1;
+      c.setLineDash([5, 4]);
+      c.stroke();
+      c.setLineDash([]);
+      if (L) {
+        support(x + 0.4 * width, y - 2, 0.4 * width, true);
+        label("固定端", x + 0.2 * width, y - 25, 12, ink);
+      } else {
+        support(x - 1, y, height, false);
+        label("固定端", x + 2, y - 17, 12, ink);
+      }
+      let fy = y + (L ? 0.8 : 0.5) * height;
+      line(bx, fy - u, bx, fy + u, coral, 4);
+      line(bx, fy, bx + 13, fy, coral, 1.2);
+      arrow(bx + 13, fy);
+      label(m.load + " N", bx + 13, fy - 55, 13, coral, "center", 700);
+      if (W > 515 || L) scaleLegend(W - 132, 43, 105, ["#eff5f5", "#085459"], "相对密度", "0", "1");
+      label("第 " + step + " 次迭代", W / 2, H - 26, 13, ink, "center", 600);
+    }
+    function drawBeam() {
+      let row = data.beam[grid],
+        field = data.fields[grid],
+        k = force / 20,
+        nx = row.nx,
+        ny = row.ny;
+      const x = 42,
+        scale = (W - 94) / 240,
+        y = Math.max(132, H * 0.37),
+        amp = 80;
+      const pts = [];
+      for (let j = 0; j <= ny; j++)
+        for (let i = 0; i <= nx; i++) {
+          const a = pts.length * 2;
+          pts.push([
+            x + ((240 * i) / nx + field.u[a] * k * amp) * scale,
+            y + (24 * (1 - j / ny) - field.u[a + 1] * k * amp) * scale,
+          ]);
+        }
+      let vmax = 0;
+      for (const val of field.stress) vmax = Math.max(val, vmax);
+      for (let j = 0; j < ny; j++)
+        for (let i = 0; i < nx; i++) {
+          let a = j * (nx + 1) + i,
+            v = field.stress[j * nx + i] / vmax;
+          c.beginPath();
+          for (let z of [a, a + 1, a + nx + 2, a + nx + 1]) c.lineTo(...pts[z]);
+          c.closePath();
+          let col = "hsl(" + (185 - 165 * v) + " 61% " + (34 + 20 * v) + "%)";
+          c.fillStyle = col;
+          c.fill();
+          c.strokeStyle = showMesh ? "#09364970" : col;
+          c.lineWidth = 0.65;
+          c.stroke();
+        }
+      support(x - 1, y, 24 * scale, false);
+      c.strokeStyle = ink;
+      c.setLineDash([4, 3]);
+      c.strokeRect(x, y, 240 * scale, 24 * scale);
+      c.setLineDash([]);
+      const end = pts[Math.floor(ny / 2) * (nx + 1) + nx];
+      arrow(end[0], end[1], 68);
+      label(force + " N", end[0], end[1] - 82, 13, coral, "center", 700);
+      label("240 mm", W / 2, y - 39);
+      line(x, y - 20, W - 52, y - 20, "#8ba2b0");
+      for (let z of [x, W - 52]) line(z, y - 25, z, y - 15);
+      scaleLegend(
+        20,
+        39,
+        Math.min(W * 0.43, 157),
+        ["hsl(185 61% 34%)", "hsl(102 61% 44%)", "hsl(20 61% 54%)"],
+        "单元中心等效应力",
+        "0",
+        fix(vmax * k, 2) + " MPa",
+      );
+      label("位移放大 80 倍　·　虚线为原始轮廓", W / 2, H - 29, 13, ink);
+    }
+    function gradients() {
+      let g = data.gradients;
+      let sets = [
+        ["解析", g.hand, te],
+        ["中心差分", g.fd, coral],
+      ];
+      if (g.jax) sets.push(["JAX", g.jax, "#6748b2"]);
+      return sets;
+    }
+    function drawGrad() {
+      const sets = gradients(),
+        cols = 10,
+        rows = 5,
+        u = Math.min((W - 50) / 10, (H - 150) / 5);
+      let x = (W - 10 * u) / 2,
+        y = (H - 5 * u) / 2,
+        vmax = Math.max(...data.gradients.hand.map(Math.abs));
+      label("每个单元对柔度的影响  |∂C / ∂xᵢ|", W / 2, 36, 15, ink, "center", 600);
+      for (let j = 0; j < 50; j++) {
+        const a = x + u * (j % 10),
+          b = y + u * (4 - Math.floor(j / 10)),
+          v = Math.sqrt(Math.abs(sets[0][1][j]) / vmax);
+        c.fillStyle = "rgb(" + (227 - 214 * v) + "," + (242 - 165 * v) + "," + (242 - 151 * v) + ")";
+        c.fillRect(a, b, u - 1, u - 1);
+        label(j + 1, a + u / 2, b + u / 2, Math.min(14, u * 0.42), v > 0.62 ? "#fff" : ink);
+      }
+      c.strokeStyle = coral;
+      c.lineWidth = 3;
+      c.strokeRect(x + u * (element % 10), y + u * (4 - Math.floor(element / 10)), u - 1, u - 1);
+      label("深色表示影响较大　·　橙框为当前单元", W / 2, H - 35, 12, mut);
+    }
+    function trend() {
+      init($("trend"));
+      let d = caseData,
+        a = d.hist.map((row) => Math.log10(row[1])),
+        mi = Math.min(...a),
+        ma = Math.max(...a),
+        dx = (W - 12) / (a.length - 1);
+      let y = (v) => 9 + ((H - 32) * (ma - v)) / (ma - mi);
+      for (let f of [0, 0.5, 1]) line(5, 9 + f * (H - 32), W - 6, 9 + f * (H - 32), "#d9e7ea", 1, [4, 3]);
+      for (let i = 1; i < a.length; i++)
+        line(6 + (i - 1) * dx, y(a[i - 1]), 6 + i * dx, y(a[i]), i <= step ? te : "#bed2db", 2);
+      let xx = 6 + step * dx;
+      line(xx, 6, xx, H - 20, coral, 1);
+      dot(xx, y(a[step]), 4, coral);
+      label("0", 6, H - 7, 11, mut, "left");
+      label(d.iterations + " 次", W - 6, H - 7, 11, mut, "right");
+    }
+    function draw() {
+      init($("view"));
+      graphpaper();
+      if (tab === 0) {
+        drawTopo();
+        trend();
+      } else if (tab === 1) drawBeam();
+      else drawGrad();
+    }
+    const pages = [
+      ["材料应该留在哪里？", "固定支座和载荷，在相同用料下寻找变形更小的结构。", "SIMP", "材料分布"],
+      ["悬臂梁会弯曲多少？", "调整端面载荷，比较平面应力有限元与欧拉–伯努利梁理论。", "Q4", "变形与等效应力"],
+      ["手推的梯度可靠吗？", "在同一组非均匀密度上，对比每个设计变量对应的柔度导数。", "∇C", "灵敏度对照"],
+    ];
+    function pair(k, v) {
+      return '<div class="pair"><span>' + k + "</span><b>" + v + "</b></div>";
+    }
+    function note(k, v) {
+      return "<div><h3>" + k + "</h3><p>" + v + "</p></div>";
+    }
+    function buttons(id, a, v) {
+      return (
+        '<div class="tabs" id="' +
+        id +
+        '">' +
+        a
+          .map(
+            ([name, j]) =>
+              '<button aria-pressed="' +
+              (j === v) +
+              '" class="' +
+              (j === v ? "on" : "") +
+              '" data-key="' +
+              j +
+              '">' +
+              name +
+              "</button>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function bind(id, fn) {
+      $(id).onclick = (e) => {
+        if (e.target.dataset.key !== undefined) fn(e.target.dataset.key);
+      };
+    }
+    function gridCheck() {
+      return (
+        '<label class="small"><input type="checkbox" id="grid" ' +
+        (showMesh ? "checked" : "") +
+        "> 网格</label>"
+      );
+    }
+    function stop() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if ($("play")) $("play").textContent = step === caseData.iterations ? "↻ 回放" : "▶ 播放";
+    }
+    function update() {
+      if (tab === 0) {
+        let d = caseData,
+          r = d.hist[step];
+        $("counter").textContent = step + " / " + d.iterations;
+        $("step").value = step;
+        $("value").textContent = fix(r[1]);
+        $("change").textContent = fix(100 * (1 - r[1] / d.initial), 1) + "%";
+        const gap = 100 * (r[1] / d.equal_volume_compliance - 1);
+        $("gap").textContent =
+          Math.abs(gap) < 0.05 ? "相近" : (gap < 0 ? "低 " : "高 ") + fix(Math.abs(gap), 1) + "%";
+        $("gap").style.color = gap < 0 ? te : "#ae4724";
+        $("vol").textContent = fix(100 * r[2], 2) + "%";
+        $("info").textContent =
+          step === d.iterations
+            ? d.stop === "change"
+              ? "已达到变化阈值"
+              : "达到迭代上限"
+            : step
+              ? "迭代中间值"
+              : "初始方案";
+        if (!timer) stop();
+      } else if (tab === 1) {
+        let r = data.beam[grid],
+          q = force / 20;
+        $("value").textContent = fix(q * r.weighted_tip, 5);
+        $("force").textContent = force + " N";
+        $("theory").textContent = fix(q * r.reference, 5) + " mm";
+        $("rows").innerHTML = data.beam
+          .map(
+            (b, i) =>
+              '<tr class="' +
+              (i === grid ? "chosen" : "") +
+              '"><td>' +
+              b.nx +
+              " × " +
+              b.ny +
+              "</td><td>" +
+              fix(q * b.weighted_tip, 5) +
+              "</td><td>" +
+              fix(100 * b.discrepancy, 2) +
+              "%</td></tr>",
+          )
+          .join("");
+      } else {
+        $("idx").textContent = "单元 " + (element + 1) + " / 50";
+        $("details").innerHTML = gradients()
+          .map(([name, v]) => pair(name, fix(v[element], 9)))
+          .join("");
+      }
+      draw();
+    }
+    function mount() {
+      stop();
+      $("portrait").hidden = tab !== 0;
+      let [title, subtitle, tag, caption] = pages[tab];
+      for (const id of ["title", "subtitle", "tag", "caption"])
+        $(id).textContent = { title, subtitle, tag, caption }[id];
+      $("nav").innerHTML = ["拓扑优化", "悬臂梁", "梯度验证"]
+        .map(
+          (s, i) =>
+            '<button data-key="' +
+            i +
+            '" aria-pressed="' +
+            (tab === i) +
+            '" class="' +
+            (tab === i ? "on" : "") +
+            '">' +
+            s +
+            "</button>",
+        )
+        .join("");
+      if (tab === 0) {
+        let d = caseData,
+          m = d.model;
+        $("size").textContent = m.nx + " × " + m.ny + "　/　" + d.cells + " 单元";
+        $("controls").innerHTML =
+          '<button class="primary" id="play">↻ 回放</button><input id="step" type="range" min="0" max="' +
+          d.iterations +
+          '" aria-label="迭代次数"><span id="counter" class="counter"></span>' +
+          gridCheck();
+        $("side").innerHTML =
+          "<h3>设计区域</h3>" +
+          buttons(
+            "shape",
+            [
+              ["L 形支架", "bracket"],
+              ["短悬臂梁", "beam"],
+            ],
+            shape,
+          ) +
+          "<h3>材料体积分数</h3>" +
+          buttons(
+            "pct",
+            [
+              ["25%", 25],
+              ["40%", 40],
+              ["55%", 55],
+            ],
+            pct,
+          ) +
+          '<hr><div class="row"><span class="small">当前柔度 C</span><span id="info" class="num small"></span></div><div class="metric"><span id="value"></span> <small>N·mm</small></div>' +
+          pair("与同用料薄板相比", '<span id="gap"></span>') +
+          pair(
+            "均厚薄板 · " + fix(d.equal_volume_thickness, 1) + " mm",
+            fix(d.equal_volume_compliance) + " N·mm",
+          ) +
+          pair("较均匀初值下降", '<span class="num" id="change"></span>') +
+          pair("当前用料比例", '<span id="vol"></span>') +
+          pair("全厚实心板 · 4 mm", fix(d.solid_compliance) + " N·mm") +
+          '<hr><div class="row"><h3>柔度变化</h3><span class="small">纵轴对数刻度</span></div><canvas id="trend"></canvas>';
+        $("notes").innerHTML =
+          note(
+            "怎么看这幅图？",
+            "虚线是可放置材料的边界，斜线是固定端，橙色箭头是总载荷。颜色越深，保留的材料越多。拖动进度条观察承力路径的形成。",
+          ) +
+          note(
+            "同样多的材料，铺薄还是集中？",
+            "薄板保持原轮廓，均匀减薄到 " +
+              fix(d.equal_volume_thickness, 1) +
+              " mm。优化方案在 4 mm 厚度内分配材料。相同面内外力下，柔度越低，受力处弯得越少。均匀初值是带惩罚的数值模型。",
+          );
+        bind("shape", (s) => {
+          shape = s;
+          pick();
+          mount();
+        });
+        bind("pct", (s) => {
+          pct = +s;
+          pick();
+          mount();
+        });
+        $("step").oninput = (e) => {
+          stop();
+          step = +e.target.value;
+          update();
+        };
+        $("play").onclick = () => {
+          if (timer !== null) {
+            stop();
+            return;
+          }
+          if (step === d.iterations) step = 0;
+          $("play").textContent = "Ⅱ 暂停";
+          timer = setInterval(
+            () => {
+              step = Math.min(step + 1, d.iterations);
+              if (step === d.iterations) stop();
+              update();
+            },
+            Math.max(28, 9500 / d.iterations),
+          );
+          update();
+        };
+      } else if (tab === 1) {
+        let r = data.beam[grid];
+        $("size").textContent = r.nx + " × " + r.ny + "　/　" + r.dofs + " 自由度";
+        $("controls").innerHTML =
+          '<label for="load">端面载荷</label><input id="load" type="range" min="5" max="50" value="' +
+          force +
+          '"><b id="force"></b>' +
+          gridCheck();
+        $("side").innerHTML =
+          "<h3>高度方向单元数</h3>" +
+          buttons(
+            "mesh",
+            data.beam.map((b, i) => [b.ny, i]),
+            grid,
+          ) +
+          '<span class="muted small">载荷加权端部挠度</span><div class="metric"><span id="value"></span> <small>mm</small></div>' +
+          pair("梁理论", '<span id="theory"></span>') +
+          pair("力平衡相对误差", sci(r.force_error)) +
+          '<hr><h3>网格加密对比</h3><table><thead><tr><th>网格</th><th>挠度 / mm</th><th>相对梁理论</th></tr></thead><tbody id="rows"></tbody></table><p>全长 240 mm，高 24 mm，厚 4 mm，弹性模量 70 GPa，泊松比 0.30。</p>';
+        $("notes").innerHTML =
+          note(
+            "长度的三次方",
+            "细长梁在小变形、端部受力的近似下，挠度为 FL³/(3EI)。本例使用二维端面均布力。拖动载荷时，利用线弹性关系按比例缩放预计算位移与应力。",
+          ) +
+          note(
+            "误差一定会越来越小吗？",
+            "二维模型保留了剪切和夹持端效应。网格加密时，差值可能先变小再变大。另做二维纯弯曲检验，最细网格的节点位移相对误差为 " +
+              fix(100 * data.bending[3].relative_error, 3) +
+              "%。",
+          );
+        bind("mesh", (v) => {
+          grid = +v;
+          mount();
+        });
+        $("load").oninput = (e) => {
+          force = +e.target.value;
+          update();
+        };
+      } else {
+        let g = data.gradients;
+        $("size").textContent = "10 × 5　/　中心差分 h = 10⁻⁵";
+        $("controls").innerHTML =
+          '<label id="idx" for="select"></label><input type="range" id="select" min="1" max="50" value="' +
+          (element + 1) +
+          '">';
+        $("side").innerHTML =
+          '<h3>所选单元的导数</h3><p>单位 N·mm，密度无量纲</p><div id="details"></div><hr><h3>全场相对误差</h3>' +
+          pair("中心差分 / 解析", sci(g.fd_relative)) +
+          pair("JAX / 解析", g.jax_relative === null ? "本次未启用" : sci(g.jax_relative)) +
+          "<p>取差向量的二范数除以解析梯度的二范数。解析和差分使用稀疏求解，JAX 独立组装稠密矩阵。</p><hr><h3>验算设置</h3>" +
+          pair("初始设计变量", "0.30 → 0.75") +
+          pair("惩罚指数 p", "3") +
+          pair("滤波半径", "1.6 个单元");
+        $("notes").innerHTML =
+          note(
+            "导数是什么意思？",
+            "保持外力不变，让某个单元的设计变量增加一点。负导数表示这样做会降低柔度。梯度包含密度滤波的影响。",
+          ) +
+          note(
+            "独立性边界",
+            "三种路线共享网格、单元矩阵和滤波权重。求导结果一致仍需用力平衡、能量恒等式、精确解等检查物理模型。",
+          );
+        $("select").oninput = (e) => {
+          element = +e.target.value - 1;
+          update();
+        };
+      }
+      if ($("grid"))
+        $("grid").onchange = (e) => {
+          showMesh = e.target.checked;
+          draw();
+        };
+      update();
+    }
+    function download(blob, name) {
+      const link = document.createElement("a");
+      link.download = "principia-" + name;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    }
+    // Draw the two designs at a common scale. This always compares the final state.
+    function portrait(d, frameData) {
+      const out = document.createElement("canvas");
+      out.width = 1080;
+      out.height = 1920;
+      const ctx = out.getContext("2d");
+      const navy = "#122e3f",
+        dark = "#094f50",
+        sea = "#08776e",
+        accent = "#eb6a41";
+      const m = d.model,
+        isL = m.shape === "bracket";
+      const q = Math.round(d.target * 100),
+        kind = isL ? "L 形支架" : "短悬臂梁";
+      function rect(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      }
+      function text(str, x, y, size, color = navy, weight = 500, font = "sans-serif") {
+        ctx.fillStyle = color;
+        ctx.font = weight + " " + size + "px " + font;
+        ctx.fillText(str, x, y);
+      }
+      function segment(x, y, a, b, w, col) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(a, b);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+      function drawing(cy, solid) {
+        const { nx, ny } = m;
+        const u = isL ? 6 : 5,
+          w = u * nx,
+          h = u * ny,
+          x = 255 - w / 2,
+          y = cy - h / 2;
+        const j0 = d.cells * d.iterations;
+        for (let i = 0; i < d.cells; i++) {
+          const index = d.active[i],
+            v = solid ? 1 : frameData.charCodeAt(j0 + i) / 255;
+          const col = solid
+            ? "#638895"
+            : "rgb(" + (239 - 231 * v) + "," + (245 - 161 * v) + "," + (245 - 156 * v) + ")";
+          rect(x + u * (index % nx), y + u * (ny - 1 - Math.floor(index / nx)), u, u, col);
+        }
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "#708c90";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        if (isL) {
+          ctx.lineTo(x + 0.4 * w, y);
+          ctx.lineTo(x + 0.4 * w, y + 0.6 * h);
+          ctx.lineTo(x + w, y + 0.6 * h);
+        } else ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (isL) {
+          rect(x, y - 6, 0.4 * w, 5, navy);
+          for (let t = 0; t < 0.4 * w; t += 12) segment(x + t, y - 6, x + t - 10, y - 20, 2, navy);
+        } else {
+          rect(x - 6, y, 5, h, navy);
+          for (let t = 0; t < h; t += 12) segment(x - 6, y + t, x - 20, y + t + 10, 2, navy);
+        }
+        const ax = x + w + 20,
+          ay = y + (isL ? 0.8 : 0.5) * h;
+        segment(x + w, ay, ax, ay, 3, accent);
+        segment(ax, ay - 83, ax, ay - 5, 6, accent);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax - 13, ay - 22);
+        ctx.lineTo(ax + 13, ay - 22);
+        ctx.fill();
+        text(m.load + " N", ax - 33, ay - 97, 28, accent, 700);
+      }
+      rect(0, 0, 1080, 1920, "#f7faf9");
+      rect(0, 0, 1080, 380, navy);
+      rect(68, 61, 44, 7, "#76dac1");
+      text("Principia", 135, 81, 46, "white", 700, "Georgia, serif");
+      text("变分力学实验室    /    01", 620, 80, 30, "#a4d5d0", 500);
+      text("同样多的材料", 64, 196, 81, "white", 700);
+      text("摊薄，还是挖空？", 64, 310, 81, "#7ce4c5", 700);
+      text(kind + "    /    " + q + "% 用料    /    相同固定端和面内载荷", 68, 460, 34, navy, 600);
+      function row(cy, solid) {
+        drawing(cy, solid);
+        text(solid ? "01   均厚薄板" : "02   拓扑优化", 541, cy - 104, 40, solid ? navy : sea, 700);
+        text(
+          solid ? "整板厚度 " + fix(d.equal_volume_thickness, 1) + " mm" : "在 4 mm 厚度内分配材料",
+          541,
+          cy - 38,
+          29,
+          mut,
+        );
+        text(
+          fix((1000 * (solid ? d.equal_volume_compliance : d.compliance)) / m.load, 2),
+          538,
+          cy + 74,
+          89,
+          solid ? navy : dark,
+          700,
+        );
+        text("载荷加权挠度（微米）", 541, cy + 136, 29, mut);
+      }
+      row(718, true);
+      segment(68, 954, 980, 954, 2, "#d4e5e3");
+      row(1196, false);
+      rect(0, 1456, 1080, 464, navy);
+      const gap = (d.compliance / d.equal_volume_compliance - 1) * 100;
+      text("与等体积薄板相比，优化方案的挠度", 68, 1540, 36, "#dae8eb", 500);
+      text(
+        (gap < 0 ? "低 " : "高 ") + fix(Math.abs(gap), 2) + "%",
+        64,
+        1664,
+        98,
+        gap < 0 ? "#7ce4c5" : "#ffb083",
+        700,
+      );
+      text(
+        "二维线弹性仿真    ·    " + m.nx + " × " + m.ny + " 网格    ·    " + d.iterations + " 次迭代",
+        68,
+        1773,
+        31,
+        "#b8cbd2",
+      );
+      text("深色表示材料集中区域。结果限于图示模型与工况。", 68, 1836, 28, "#b8cbd2");
+      return out;
+    }
+    $("portrait").onclick = () => {
+      stop();
+      const name = "comparison-" + shape + "-" + pct + ".png";
+      portrait(caseData, frames).toBlob((blob) => download(blob, name));
+    };
+    $("png").onclick = () => {
+      stop();
+      $("view").toBlob((b) =>
+        download(
+          b,
+          [
+            "density-" + shape + "-" + pct + "-" + step,
+            "beam-" + grid + "-" + force,
+            "gradient-" + (element + 1),
+          ][tab] + ".png",
+        ),
+      );
+    };
+    $("csv").onclick = () => {
+      let a;
+      if (tab === 0)
+        a = [
+          [
+            "step",
+            "compliance_Nmm",
+            "volume_fraction",
+            "max_design_change",
+            "relative_residual",
+            "equal_volume_thickness_mm",
+            "equal_volume_compliance_Nmm",
+            "solid_compliance_Nmm",
+          ],
+          ...caseData.hist.map((r) => [
+            ...r,
+            caseData.equal_volume_thickness,
+            caseData.equal_volume_compliance,
+            caseData.solid_compliance,
+          ]),
+        ];
+      if (tab === 1)
+        a = [
+          ["nx", "ny", "force_N", "tip_mm", "theory_mm", "relative_difference"],
+          ...data.beam.map((r) => [
+            r.nx,
+            r.ny,
+            force,
+            (force / 20) * r.weighted_tip,
+            (force / 20) * r.reference,
+            r.discrepancy,
+          ]),
+        ];
+      if (tab === 2) {
+        let g = data.gradients;
+        a = [
+          ["cell", "design", "analytical", "central_difference", ...(g.jax ? ["jax"] : [])],
+          ...g.hand.map((v, i) => [i + 1, g.x[i], v, g.fd[i], ...(g.jax ? [g.jax[i]] : [])]),
+        ];
+      }
+      download(
+        new Blob([a.map((r) => r.join(",")).join("\r\n")], { type: "text/csv" }),
+        ["history-" + shape + "-" + pct, "beam-" + force, "gradient"][tab] + ".csv",
+      );
+    };
+    bind("nav", (v) => {
+      tab = +v;
+      mount();
+    });
+    pick();
+    mount();
+    window.addEventListener("resize", draw);
+  </script>
+</html>

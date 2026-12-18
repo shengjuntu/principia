@@ -1,0 +1,8 @@
+{
+  "kind": "static",
+  "model": {
+    "shape": "beam", "loading": "edge", "nx": 160, "ny": 16,
+    "width": 240, "height": 24, "thickness": 4,
+    "young": 70000, "nu": 0.3, "load": 20
+  }
+}
