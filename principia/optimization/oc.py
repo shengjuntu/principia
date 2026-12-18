@@ -6,6 +6,7 @@ import numpy as np
 
 from ..differentiation.gradients import make_evaluator
 from ..physics.elasticity import check_number
+from .mma import MovingAsymptotes
 
 
 @dataclass(frozen=True)
@@ -15,8 +16,11 @@ class Parameters:
     move: float = 0.18
     tolerance: float = 0.003
     gradient: str = "analytical"
+    optimizer: str = "oc"
 
     def __post_init__(self):
+        if self.optimizer not in ("oc", "mma"):
+            raise ValueError("optimizer must be oc or mma")
         if self.gradient not in ("analytical", "jax", "jax-sparse"):
             raise ValueError("gradient must be analytical, jax or jax-sparse")
         for k in ("fraction", "move", "tolerance"):
@@ -65,13 +69,22 @@ def update(x, g, dv, params):
 
 def optimize(d, params=Parameters(), cases=None):
     """Yield every evaluated state, including the initial and final iterates."""
+    yield from iterate(d, params, make_evaluator(d, params.gradient, cases))
+
+
+def iterate(d, params, evaluate):
+    """Use one state history per experiment and a shared volume constraint."""
+    updater = MovingAsymptotes().update if params.optimizer == "mma" else update
     x = np.full(d.system.size, params.fraction, dtype=float)
     dv = d.volume_gradient
-    evaluate = make_evaluator(d, params.gradient, cases)
     change = 0.0
     for i in range(params.iterations + 1):
         state, grad = evaluate(x)
-        if not np.all(np.isfinite(grad)) or state.residual > 1e-5:
+        if (
+            not np.all(np.isfinite(grad))
+            or not np.isfinite([state.compliance, state.residual]).all()
+            or state.residual > 1e-5
+        ):
             raise ArithmeticError("check stiffness, supports and residual")
         done = i > 0 and change < params.tolerance
         yield Step(
@@ -86,6 +99,6 @@ def optimize(d, params=Parameters(), cases=None):
         )
         if done or i == params.iterations:
             break
-        new = update(x, grad, dv, params)
+        new = updater(x, grad, dv, params)
         change = float(np.max(abs(x - new)))
         x = new

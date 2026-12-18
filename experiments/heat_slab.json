@@ -1,0 +1,23 @@
+{
+  "kind": "heat",
+  "model": {
+    "nx": 48,
+    "ny": 24,
+    "width": 120.0,
+    "height": 60.0,
+    "thickness": 4.0,
+    "loading": "patch",
+    "patch_width": 10.0,
+    "load": 20.0,
+    "young": 70000.0,
+    "nu": 0.3
+  },
+  "thermal": {
+    "conductivity": 200.0,
+    "power_w": 6.0,
+    "sink_c": 25.0,
+    "source_width": null,
+    "floor": 0.0002,
+    "penalty": 3.0
+  }
+}

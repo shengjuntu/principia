@@ -34,8 +34,16 @@ def save_table(path, names, values):
 
 def run_case(config, folder):
     """Run one static or optimal-design case. All reported fields use the final design."""
+    if isinstance(config, dict) and config.get("kind") in (
+        "heat",
+        "heat_topology",
+        "joint",
+    ):
+        from .plate import run_plate
+
+        return run_plate(config, folder)
     if not isinstance(config, dict) or config.get("kind") not in ("static", "topology"):
-        raise ValueError("kind must be static or topology")
+        raise ValueError("kind must be static, topology, heat, heat_topology or joint")
     topo = config["kind"] == "topology"
     keys = {"kind", "model", "loads"} | ({"design", "optimization"} if topo else set())
     extra = config.keys() - keys
@@ -98,6 +106,7 @@ def run_case(config, folder):
             equal_volume_thickness=thin.thickness,
             equal_volume_compliance=thin_state.compliance,
             gradient=params.gradient,
+            optimizer=params.optimizer,
             iterations=step.index,
             fraction=float(rho.mean()),
             target=params.fraction,

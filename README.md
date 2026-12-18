@@ -1,6 +1,31 @@
 # Principia · 变分力学实验室
 
-**v0.2.0　力转了九十度，哪个支架变形更小？**
+**v0.3.0　给发热模块做支架，哪种形状既能导热又不容易弯？**
+
+右端托住一个发热模块，左端夹紧在恒温底座上。用料限制在整块实心板的 40%。假设希望热源均温低于 80°C、加载处位移小于 10 μm，你会选哪一块？先看两端的方案，再试着在中间找答案。
+
+<p align="center">
+  <img src="demo/cards/principia-heat-mma-100-6W.png" width="38%" alt="只考虑导热时，热源降温 26.93°C，受力位移增至 6.35 倍">
+  <img src="demo/cards/principia-heat-mma-75-6W.png" width="38%" alt="给导热 75% 权重时，热源降温 21.32°C，受力位移增至 1.18 倍">
+</p>
+
+| 导热目标权重 | 热源均温 | 加载区沿力方向位移 | 满足上述两个示例指标 |
+| ---: | ---: | ---: | :---: |
+| 0% | 95.16°C | 6.776 μm | 否 |
+| 25% | 87.53°C | 6.822 μm | 否 |
+| 50% | 84.66°C | 7.026 μm | 否 |
+| **75%** | **73.84°C** | **8.013 μm** | **是** |
+| 100% | 68.23°C | 43.017 μm | 否 |
+
+表中采用 MMA、48 × 24 个矩形单元，板长 120 mm、高 60 mm、厚 4 mm，左端 25°C，右端中间 10 mm 同时输入 6 W 热量并向下受力 20 N。80°C 和 10 μm 是教学用的筛选条件，优化器只约束材料用量。权重分配给归一化的两个目标。这里模拟热量沿板传向冷端，忽略空气冷却、热膨胀和材料失效。
+
+**[下载离线实验室](demo/Principia-v0.3.0-lab.html)**，将 HTML 保存到本地，用浏览器打开。切换“材料分布”和“热流方向”，按 0% → 100% → 75% 比较形状，再换 OC 优化器。可以调节功率、导出 CSV 和 1080 × 1920 竖屏对比图。页面内嵌十组设计，功率改变时按线性方程计算新温升。重新设计请运行 Python。
+
+[第三期口播与分镜](docs/episode-03.md) · [变分原理与算法](docs/thermal.md) · [联合优化配置](experiments/joint_plate.json) · [十组数据](reference/plates.csv) · [网格复算](reference/plate-mesh.csv) · [手推和稀疏 JAX 对照](reference/comparison-plate.json)
+
+## 第二期实验
+
+**力转了九十度，哪个支架变形更小？**
 
 两只 L 形支架，用料相同。A 只针对向下的力设计，B 同时考虑向下与向右两种独立工况。把两只支架分别放到相同的试验条件下，结果会翻转。
 
@@ -11,7 +36,7 @@
 
 数据为 60 × 60 网格、25% 用料、二维线弹性仿真。比较的是加载区沿力方向的加权位移。模型中没有强度或失效判定。
 
-**打开 [离线实验室](demo/Principia-v0.2.0-lab.html)**，下载 HTML 后在浏览器打开。先选“↓ 下”，再选“→ 右”，或点击“扫描”转动载荷箭头。三档用料均可切换，支持 CSV、PNG 和 1080 × 1920 竖屏对比图。页面全部数据内嵌，无需服务器。
+**打开 [离线实验室](demo/Principia-v0.3.0-lab.html)**，下载 HTML 后在浏览器打开。进入“方向实验”，先选“↓ 下”，再选“→ 右”，或点击“扫描”转动载荷箭头。三档用料均可切换，支持 CSV、PNG 和 1080 × 1920 竖屏对比图。页面全部数据内嵌，无需服务器。
 
 [第二期演示脚本](docs/episode-02.md) · [多工况公式与代码](docs/directions.md) · [可复现配置](experiments/bracket_multi.json) · [全部对比图](demo/cards)
 
@@ -41,7 +66,7 @@
 
 本次模拟中，薄板受力位置的加权挠度为 **0.03370 mm**，优化设计为 **0.03097 mm**，下降约 **8.12%**。换成短悬臂梁，同样的优化设置得到的挠度却比均匀薄板大约 **0.20%**。这点差距很小，结论只适用于当前网格与模型。
 
-- 直接体验请打开发行包内的 [离线实验室](demo/Principia-v0.2.0-lab.html)。用浏览器回放 6 组优化，切换网格与载荷，对照 50 个设计变量的梯度。支持导出 PNG、CSV。拓扑页的“竖屏对比图”按钮会生成 1080 × 1920 的最终结果图。[预生成图片](demo/cards) 可直接用于剪辑。
+- 直接体验请打开发行包内的 [离线实验室](demo/Principia-v0.3.0-lab.html)。用浏览器回放 6 组优化，切换网格与载荷，对照 50 个设计变量的梯度。支持导出 PNG、CSV。拓扑页的“竖屏对比图”按钮会生成 1080 × 1920 的最终结果图。[预生成图片](demo/cards) 可直接用于剪辑。
 - 动手复现可从下方命令开始。HTML 内嵌此次求解结果，调整梁载荷时按线性关系缩放数据。改材料、几何或求解设置需运行 Python。
 - [原理与代码](docs/theory.md) 从势能、单元矩阵讲到柔度导数和等体积约束。[首期演示提纲](docs/episode-01.md) 说明如何把同一组结果讲给普通观众。
 
@@ -54,6 +79,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
 python -m principia verify
+python -m principia run experiments/joint_plate.json
 python -m principia run experiments/cantilever.json
 python -m principia run experiments/bracket.json
 python -m principia run experiments/bracket_multi.json
@@ -65,10 +91,23 @@ python -m principia run experiments/bracket_multi.json
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
 .\.venv\Scripts\python.exe -m principia verify
-.\.venv\Scripts\python.exe -m principia run experiments/bracket_multi.json
+.\.venv\Scripts\python.exe -m principia run experiments/joint_plate.json
 ```
 
 下文的 `python` 均指该环境的解释器。首次安装可能需要网络获取依赖。安装完成后，求解与回放均可离线进行。
+
+### 复现导热板实验
+
+```bash
+python -m principia run experiments/heat_slab.json
+python -m principia run experiments/heat_sink.json
+python -m principia run experiments/joint_plate.json --optimizer mma --out out/mma
+python -m principia run experiments/joint_plate.json --optimizer oc --out out/oc
+python -m principia plates --out out/plates
+python -m tools.plate_study --out out/plate-study
+```
+
+前三种配置分别计算完整实心板的温度、纯导热材料布局，以及共用同一密度场的热与结构联合设计。单次联合优化配置默认导热权重 50%。在 `out/plates/mma-75/` 可找到首页选中方案的配置和原始数据。最后一条命令固定热源宽度、受力宽度和滤波半径，换三档网格重新优化。
 
 ### 最小试验与完整回放
 
@@ -79,7 +118,7 @@ python -m tools.mesh_study
 python -m unittest discover -s tests -v
 ```
 
-`demo` 会计算六组单工况和三组双工况拓扑、四组梁网格、纯弯曲与导数验证，生成 `out/demo/principia-lab.html`。不需要运行 Web 服务。未安装 JAX 时仅跳过对应测试，页面也会标明该项未启用。迭代耗时受网格和数值库线程设置影响。批量运行可将 `OPENBLAS_NUM_THREADS` 和 `OMP_NUM_THREADS` 设为 1。
+`demo` 会计算十组导热板设计、六组单工况和三组双工况支架与梁拓扑、四组梁网格、纯弯曲与导数验证，生成 `out/demo/principia-lab.html`。不需要运行 Web 服务。未安装 JAX 时仅跳过对应测试，页面也会标明该项未启用。迭代耗时受网格和数值库线程设置影响。批量运行可将 `OPENBLAS_NUM_THREADS` 和 `OMP_NUM_THREADS` 设为 1。
 
 ### 同一算例，三种可切换的求导方式
 
@@ -87,6 +126,7 @@ python -m unittest discover -s tests -v
 python -m pip install ".[ad]"
 python -m principia verify --jax
 python -m tools.compare
+python -m tools.compare --config experiments/joint_plate.json --engine jax-sparse --out out/plate-comparison
 python -m tools.compare --config experiments/bracket_multi.json --engine jax-sparse --out out/sparse-comparison
 python -m principia demo --jax --out out/demo-ad
 ```
@@ -100,9 +140,9 @@ python -m principia run experiments/bracket_multi.json --gradient jax-sparse --o
 ```
 
 - **解析路线** 使用 SciPy 稀疏求解和手写柔度导数，承担全部大网格算例。
-- **稠密 JAX** 用双精度稠密矩阵单独组装、求解并对目标求导。梯度直接驱动 OC 更新。另做一次稀疏求解来核对柔度并记录残差。限总自由度不超过 1200。
+- **稠密 JAX** 用双精度稠密矩阵单独组装、求解并对目标求导。梯度直接驱动 OC 或 MMA 更新。另做一次稀疏求解来核对柔度并记录残差。限总自由度不超过 1200。
 - **稀疏 JAX** 通过平衡方程做隐式微分，使用 SciPy 的 CPU 稀疏求解器。实测可处理本版 4,850 自由度的多工况支架。正向与伴随方程各做一次分解。
-- **中心差分** 只用于小规模验证。每个变量需两次求解。`demo --jax` 只给验算环节开启 JAX，九个优化任务仍用解析梯度。
+- **中心差分** 只用于小规模验证。每个变量需两次求解。`demo --jax` 只给验算环节开启 JAX，十九个优化任务仍用解析梯度。
 
 各路线共享网格、单元刚度和滤波权重。求导一致性、力学平衡和解析解收敛分别检测不同种类的错误。
 
@@ -119,7 +159,7 @@ python -m principia run experiments/bracket_multi.json --gradient jax-sparse --o
 | 短悬臂梁 | 40% | 0.139547 | 0.122303 | −12.36% | 219 |
 | 短悬臂梁 | 55% | 0.101489 | 0.088513 | −12.79% | 153 |
 
-所有算例均在相邻两步设计变量最大绝对变化小于 0.01 时停止，上限 700 步。达到阈值不保证全局最优。不同 BLAS、稀疏求解器和设备可能造成小幅数值差异。
+表中六个单工况算例均在相邻两步设计变量最大绝对变化小于 0.01 时停止，上限 700 步。达到阈值不保证全局最优。不同 BLAS、稀疏求解器和设备可能造成小幅数值差异。
 
 **为什么显示三个基准？** 以 25% 的 L 形支架为例，均匀低密度初始方案的柔度为 10.784547，优化后相对它下降约 94.26%。该初值使用三次方惩罚，刚度只有实心件的约 1/64。真正的同体积均厚板的面内刚度约为实心件的 1/4。因而对外介绍应优先采用与薄板比较的 8.12%。全厚实心件柔度 0.168519，用料则是四倍。
 
@@ -127,6 +167,8 @@ python -m principia run experiments/bracket_multi.json --gradient jax-sparse --o
 
 | 检验 | 结果 | 程序判定 |
 | --- | --- | --- |
+| 实心板全边加热，20 × 8 | 解析端温 40°C，全部节点温度最大误差 5.38 × 10⁻¹³ K | 温差、功率平衡和能量等检查均通过 |
+| 热与结构联合优化，48 × 24 | 解析与稀疏 JAX 均为 89 次更新 | 含初值的 90 个目标值最大相对差 9.03 × 10⁻¹³ |
 | 细长悬臂梁，160 × 16 | 二维加权挠度 0.286838 mm，梁理论 0.285714 mm | 与梁理论偏差 +0.393%，小于 1.5% |
 | 二维纯弯曲，64 × 16 | 节点位移相对二范数误差 0.195% | 四级网格逐级降低，末级小于 0.5% |
 | 10 × 5 设计场，中心差分对解析 | 梯度相对误差 1.44 × 10⁻⁸ | 小于 10⁻⁶ |
@@ -138,11 +180,11 @@ python -m principia run experiments/bracket_multi.json --gradient jax-sparse --o
 
 ## 用自己的参数重复实验
 
-复制一个 `experiments/` 中的 JSON，修改参数，再执行 `python -m principia run 文件名.json --out out/新目录`。每次实验使用独立目录，避免同名输出被覆盖。单位为 mm、N、MPa。
+复制一个 `experiments/` 中的 JSON，修改参数，再执行 `python -m principia run 文件名.json --out out/新目录`。每次实验使用独立目录，避免同名输出被覆盖。几何、力、弹性模量采用 mm、N、MPa，功率用 W，温度用 °C。
 
 | 字段 | 含义 |
 | --- | --- |
-| `kind` | `static` 做实心件静力分析，`topology` 做材料分配 |
+| `kind` | `static` 做实心件静力分析，`topology` 做结构优化，`heat` 做稳态导热，`heat_topology` 做导热优化，`joint` 做联合设计 |
 | `model.shape` | `beam` 固定左边，`bracket` 固定顶边。L 形保留下侧及左侧各约 40% 的区域 |
 | `model.width, height, thickness` | 外接矩形长、高与面外厚度 |
 | `model.nx, ny` | 两方向单元数。L 形建议使用 5 的倍数，以保持几何比例 |
@@ -154,15 +196,21 @@ python -m principia run experiments/bracket_multi.json --gradient jax-sparse --o
 | `optimization.fraction` | 有效设计域中的体积分数，范围为 (0.001, 1) |
 | `optimization.iterations, tolerance, move` | 更新次数上限、最大变量变化停止阈值、单步变化上限 |
 | `optimization.gradient` | `analytical`、`jax` 或 `jax-sparse`，可用命令行覆盖 |
+| `optimization.optimizer` | `oc` 或 `mma`，省略时为 OC。支持 `--optimizer` 覆盖 |
+| `thermal.conductivity, power_w, sink_c` | 导热系数 W/(m·K)、热源总功率、恒温冷端温度 |
+| `thermal.source_width, penalty, floor` | 热源覆盖宽度 mm，缺省为整条有效右边。另两项为导热插值指数和最小导热系数比 |
+| `thermal_weight` | 联合设计的导热权重，范围 [0, 1]，默认 0.5 |
 
-省略 `loads` 时保持竖直向下的单工况。多个工况共享相同的总力大小和加载位置，分别求解后对柔度加权。各工况的节点、单元与场数据分别放在 `case-01/`、`case-02/` 等子目录中。`loads.csv` 列出每个工况的结果，`directions.csv` 列出固定设计在 −90° 至 90° 的 181 个方向上的响应。拓扑实验增加 `case_history.csv` 和 `iterations.npz` 中的 `per_case` 数组。
+导热实验输出 `temperatures.csv`、`flux.csv`、`thermal.npz` 和配置、摘要。联合设计另存各工况的力学场，详见[导热输出说明](docs/thermal.md)。
 
-每次运行保存补齐默认值的 `config.json`、`summary.json`、节点表 `nodes.csv`、单元表 `elements.csv`、数组 `fields.npz`。拓扑实验另存 `iterations.csv` 与 `iterations.npz`，包括第 0 步、各步物理密度、有效区域掩码及最终设计变量。用 `np.load` 可直接读取。单元从左下角起按行向上排列，节点自由度顺序为 x、y，数组索引从 0 开始。回放图仅使用 8 位密度，历史密度数组为 float32，最终场和求解均为 float64。
+结构实验省略 `loads` 时保持竖直向下的单工况。多个工况共享相同的总力大小和加载位置，分别求解后对柔度加权。各工况的节点、单元与场数据分别放在 `case-01/`、`case-02/` 等子目录中。`loads.csv` 列出每个工况的结果，`directions.csv` 列出固定设计在 −90° 至 90° 的 181 个方向上的响应。拓扑实验增加 `case_history.csv` 和 `iterations.npz` 中的 `per_case` 数组。
+
+每次结构实验保存补齐默认值的 `config.json`、`summary.json`、节点表 `nodes.csv`、单元表 `elements.csv`、数组 `fields.npz`。拓扑实验另存 `iterations.csv` 与 `iterations.npz`，包括第 0 步、各步物理密度、有效区域掩码及最终设计变量。用 `np.load` 可直接读取。单元从左下角起按行向上排列，节点自由度顺序为 x、y，数组索引从 0 开始。回放图仅使用 8 位密度，历史密度数组为 float32，最终场和求解均为 float64。
 
 ## 开发边界
 
-Principia 是独立编写的结构力学原型，采用公开的力学、密度法与自动微分方法。TOFLUX 论文提供了可微优化的研究参考。本版没有集成其源码、流体求解或流固耦合。项目与经济学实验 ModelLab 相互独立。
+Principia 是独立编写的结构与导热优化原型，采用公开的力学、密度法与自动微分方法。TOFLUX 论文提供了可微优化的研究参考。本版没有集成其源码、流体求解或流固耦合。项目与经济学实验 ModelLab 相互独立。
 
-当前适用范围是小变形、面内加载、各向同性线弹性、平面应力、规则矩形 Q4 网格和固定加载区的单工况或多工况。没有考虑屈服、疲劳、失稳、连接细节或可制造性。灰度密度图仍需工程重建与复核，不能据此给出零件的极限载荷或直接用于生产。
+结构部分适用范围是小变形、面内加载、各向同性线弹性、平面应力、规则矩形 Q4 网格和固定加载区的单工况或多工况。没有考虑屈服、疲劳、失稳、连接细节或可制造性。灰度密度图仍需工程重建与复核，不能据此给出零件的极限载荷或直接用于生产。
 
 本项目尚未指定开源许可证。

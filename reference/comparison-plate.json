@@ -1,0 +1,18 @@
+{
+  "steps": {
+    "analytical": 89,
+    "jax-sparse": 89
+  },
+  "stop": {
+    "analytical": "change",
+    "jax-sparse": "change"
+  },
+  "compared_states_including_initial": 90,
+  "last_objective": {
+    "analytical": 2.9028460091592607,
+    "jax-sparse": 2.9028460091595814
+  },
+  "max_relative_objective_gap_on_common_steps": 9.034994974399524e-13,
+  "max_abs_last_design_gap": 2.0565993352761325e-11,
+  "passed": true
+}

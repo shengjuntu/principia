@@ -1,0 +1,33 @@
+{
+  "kind": "heat_topology",
+  "model": {
+    "nx": 48,
+    "ny": 24,
+    "width": 120.0,
+    "height": 60.0,
+    "thickness": 4.0,
+    "loading": "patch",
+    "patch_width": 10.0,
+    "load": 20.0,
+    "young": 70000.0,
+    "nu": 0.3
+  },
+  "thermal": {
+    "conductivity": 200.0,
+    "power_w": 6.0,
+    "sink_c": 25.0,
+    "source_width": 10.0,
+    "floor": 0.0002,
+    "penalty": 3.0
+  },
+  "design": {
+    "radius": 1.65
+  },
+  "optimization": {
+    "fraction": 0.4,
+    "iterations": 500,
+    "move": 0.18,
+    "tolerance": 0.005,
+    "optimizer": "mma"
+  }
+}

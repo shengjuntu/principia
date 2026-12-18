@@ -9,7 +9,7 @@ import numpy as np
 from .scipy_sparse import assemble, recover_many, solve_free
 
 
-def build_implicit(d, forces, weights):
+def build_implicit(d, forces, weights, recovery=recover_many):
     try:
         import jax
         import jax.numpy as jnp
@@ -72,7 +72,7 @@ def build_implicit(d, forces, weights):
             u = np.zeros_like(forces)
             u[s.free] = np.asarray(displacements)
             grad = np.asarray(grad)
-        states = recover_many(s, assemble(s, scale), scale, forces, u)
+        states = recovery(s, assemble(s, scale), scale, forces, u)
         expected = weights @ np.array([a.compliance for a in states])
         if (
             not np.isclose(float(value), expected, rtol=1.0e-8, atol=0.0)

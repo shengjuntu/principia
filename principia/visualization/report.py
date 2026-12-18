@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from ..experiments import run_case, write_json
+from ..plate import plate_configs, study
 from ..validation.checks import verify
 
 
@@ -46,6 +47,15 @@ def joint_configs():
 def collect(folder):
     folder = Path(folder)
     report = json.loads((folder / "verification.json").read_text(encoding="utf-8"))
+    report["plates"] = {}
+    for name, _ in plate_configs():
+        loc = folder / "plates" / name
+        info = json.loads((loc / "summary.json").read_text(encoding="utf-8"))
+        with np.load(loc / "thermal.npz") as field:
+            info["density"] = field["rho"].round(6).tolist()
+            info["T"] = field["temperature"].round(6).tolist()
+            info["flux"] = field["flux"].round(3).tolist()
+        report["plates"][name] = info
     report["cases"] = {}
     for name, _ in demo_configs():
         loc = folder / name
@@ -86,6 +96,12 @@ def render(folder):
     if content.count("/*__DIRECTIONS__*/") != 1:
         raise ValueError("missing directions script placeholder")
     content = content.replace("/*__DIRECTIONS__*/", directions)
+    if content.count("/*__PLATES__*/") != 1:
+        raise ValueError("missing thermal script placeholder")
+    content = content.replace(
+        "/*__PLATES__*/",
+        Path(__file__).with_name("plates.js").read_text(encoding="utf-8"),
+    )
     text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     if content.count("null /*__DATA__*/") != 1:
         raise ValueError("report template requires a single data placeholder")
@@ -115,4 +131,5 @@ def build(folder, with_jax=False):
             f"{name}: {result['iterations']} iterations, {result['stop']}, C={result['compliance']:.6g}",
             flush=True,
         )
+    study(folder / "plates")
     return render(folder)

@@ -30,8 +30,25 @@ test_physical_patch_preserves_load_and_moment (test_multiple.TestMultiple.test_p
 test_single_factorization_and_direct_solutions (test_multiple.TestMultiple.test_single_factorization_and_direct_solutions) ... ok
 test_static_horizontal_has_no_beam_reference (test_multiple.TestMultiple.test_static_horizontal_has_no_beam_reference) ... ok
 test_weighted_objective_and_chain (test_multiple.TestMultiple.test_weighted_objective_and_chain) ... ok
+test_bad_parameters (test_thermal.TestHeat.test_bad_parameters) ... ok
+test_bracket_top_sink (test_thermal.TestHeat.test_bracket_top_sink) ... ok
+test_constant_mode_and_energy (test_thermal.TestHeat.test_constant_mode_and_energy) ... ok
+test_linear_slab_and_flux_units (test_thermal.TestHeat.test_linear_slab_and_flux_units) ... ok
+test_patch_not_on_nodes (test_thermal.TestHeat.test_patch_not_on_nodes) ... ok
+test_sink_offset_and_doubled_power_on_fixed_design (test_thermal.TestHeat.test_sink_offset_and_doubled_power_on_fixed_design) ... ok
+test_exact_linear_budget_and_dual_stationarity (test_thermal.TestMMA.test_exact_linear_budget_and_dual_stationarity) ... ok
+test_guard_and_oscillation (test_thermal.TestMMA.test_guard_and_oscillation) ... ok
+test_inactive_budget_and_invalid_inputs (test_thermal.TestMMA.test_inactive_budget_and_invalid_inputs) ... ok
+test_bad_settings (test_thermal.TestPlateExperiment.test_bad_settings) ... ok
+test_cli_override_and_static_rejection (test_thermal.TestPlateExperiment.test_cli_override_and_static_rejection) ... ok
+test_endpoints_match_single_physics_designs (test_thermal.TestPlateExperiment.test_endpoints_match_single_physics_designs) ... ok
+test_repeat_joint_config_and_fields (test_thermal.TestPlateExperiment.test_repeat_joint_config_and_fields) ... ok
+test_study_inputs (test_thermal.TestPlateExperiment.test_study_inputs) ... ok
+test_ad_heat_and_joint (test_thermal.TestSensitivities.test_ad_heat_and_joint) ... ok
+test_directional_difference (test_thermal.TestSensitivities.test_directional_difference) ... ok
+test_normalization_and_endpoints (test_thermal.TestSensitivities.test_normalization_and_endpoints) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 6.218s
+Ran 49 tests in 10.314s
 
 OK

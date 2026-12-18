@@ -1,4 +1,4 @@
-"""Run both engines on the same JSON case and compare their OC trajectories."""
+"""Run both engines on the same JSON case and compare their optimization trajectories."""
 
 import json
 from argparse import ArgumentParser
@@ -17,6 +17,8 @@ def main():
     args = parser.parse_args()
     engine = args.engine
     base = json.loads(args.config.read_text(encoding="utf-8-sig"))
+    field = "compliance" if base.get("kind") == "topology" else "objective"
+    label = "compliance_Nmm" if field == "compliance" else "objective"
     info = {}
     for method in ("analytical", engine):
         cfg = {
@@ -35,8 +37,8 @@ def main():
             "steps": {k: r["iterations"] for k, r in info.items()},
             "stop": {k: r["stop"] for k, r in info.items()},
             "compared_states_including_initial": n,
-            "last_compliance_Nmm": {k: r["compliance"] for k, r in info.items()},
-            "max_relative_compliance_gap_on_common_steps": float(
+            "last_" + label: {k: r[field] for k, r in info.items()},
+            "max_relative_" + field + "_gap_on_common_steps": float(
                 np.max(np.abs(other / values - 1))
             ),
             "max_abs_last_design_gap": float(np.max(np.abs(a["last_x"] - b["last_x"]))),
@@ -44,7 +46,7 @@ def main():
     comparison["passed"] = (
         info["analytical"]["iterations"] == info[engine]["iterations"]
         and all(r["stop"] == "change" for r in info.values())
-        and comparison["max_relative_compliance_gap_on_common_steps"] < 1.0e-6
+        and comparison["max_relative_" + field + "_gap_on_common_steps"] < 1.0e-6
         and comparison["max_abs_last_design_gap"] < 1.0e-5
     )
     write_json(args.out / "comparison.json", comparison)

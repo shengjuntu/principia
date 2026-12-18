@@ -11,6 +11,30 @@
     "implicit_value_error": 7.30304705598428e-13,
     "implicit_residual": 1.401833011651779e-12
   },
+  "thermal": {
+    "slab": {
+      "analytic_end_c": 40.0,
+      "computed_end_c": 40.00000000000053,
+      "max_temperature_error_K": 5.382361223382759e-13,
+      "balance_error": 5.595524044110789e-14,
+      "residual": 1.7952087232403337e-14,
+      "work_error": 5.329070518200751e-15
+    },
+    "heat": {
+      "central_difference": 9.440631980980536e-10,
+      "jax": 4.6094216699807995e-15,
+      "jax_value": 0.0,
+      "jax-sparse": 4.074716242041549e-15,
+      "jax-sparse_value": 1.1102230246251565e-15
+    },
+    "joint": {
+      "central_difference": 1.1491998372872388e-08,
+      "jax": 5.264079860554138e-14,
+      "jax_value": 0.0,
+      "jax-sparse": 4.0276627843556255e-14,
+      "jax-sparse_value": 9.547918011776346e-15
+    }
+  },
   "beam": [
     {
       "cells": 40,
@@ -375,6 +399,11 @@
     "jax_value_error": 5.3512749786932545e-14
   },
   "checks": {
+    "thermal_slab": true,
+    "heat_gradient": true,
+    "heat_ad": true,
+    "joint_gradient": true,
+    "joint_ad": true,
     "multi_gradient": true,
     "directional_response": true,
     "equilibrium": true,

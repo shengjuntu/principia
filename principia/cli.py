@@ -22,14 +22,23 @@ def main(argv=None):
         choices=("analytical", "jax", "jax-sparse"),
         help="override the topology gradient engine",
     )
-    for name in ["verify", "demo"]:
+    run.add_argument(
+        "--optimizer", choices=("oc", "mma"), help="override the density optimizer"
+    )
+    for name in ["verify", "demo", "plates"]:
         parser = commands.add_parser(
             name,
             help="numerical checks"
             if name == "verify"
-            else "build nine optimizations and an offline HTML report",
+            else (
+                "compare ten thermal/structural designs"
+                if name == "plates"
+                else "build all experiments and offline HTML report"
+            ),
         )
         parser.add_argument("--out", type=Path, default=Path("out") / name)
+        if name == "plates":
+            continue
         parser.add_argument(
             "--jax",
             action="store_true",
@@ -40,20 +49,26 @@ def main(argv=None):
         if args.command == "run":
             folder = args.out or Path("out") / args.config.stem
             config = json.loads(args.config.read_text(encoding="utf-8-sig"))
-            if args.gradient:
+            if args.gradient or args.optimizer:
                 if (
                     not isinstance(config, dict)
-                    or config.get("kind") != "topology"
+                    or config.get("kind") not in ("topology", "joint", "heat_topology")
                     or not isinstance(config.get("optimization", {}), dict)
                 ):
                     raise ValueError(
-                        "--gradient requires a topology experiment with valid settings"
+                        "overrides require an optimization experiment with valid settings"
                     )
-                config.setdefault("optimization", {})["gradient"] = args.gradient
+                for key in ("gradient", "optimizer"):
+                    if getattr(args, key):
+                        config.setdefault("optimization", {})[key] = getattr(args, key)
             info = run_case(config, folder)
             print(json.dumps(info, indent=2))
             if info["residual"] > 1e-6:
                 return 1
+        elif args.command == "plates":
+            from .plate import study
+
+            print(study(args.out))
         elif args.command == "verify":
             args.out.mkdir(exist_ok=True, parents=True)
             data = verify(args.jax)
