@@ -23,6 +23,22 @@ test_demo_cases (test_experiments.TestFiles.test_demo_cases) ... ok
 test_equal_volume_sheet (test_experiments.TestFiles.test_equal_volume_sheet) ... ok
 test_export_and_replay (test_experiments.TestFiles.test_export_and_replay) ... ok
 test_reject_ignored_setting (test_experiments.TestFiles.test_reject_ignored_setting) ... ok
+test_local_and_section_mass (test_flow.TestChannel.test_local_and_section_mass) ... ok
+test_mirror_and_antisymmetric_pressure (test_flow.TestChannel.test_mirror_and_antisymmetric_pressure) ... ok
+test_poiseuille_convergence (test_flow.TestChannel.test_poiseuille_convergence) ... ok
+test_ports_between_grid_lines (test_flow.TestChannel.test_ports_between_grid_lines) ... ok
+test_reject_inputs (test_flow.TestChannel.test_reject_inputs) ... ok
+test_scaling_at_fixed_design (test_flow.TestChannel.test_scaling_at_fixed_design) ... ok
+test_staggered_weights_count_boundary_half_cells (test_flow.TestChannel.test_staggered_weights_count_boundary_half_cells) ... ok
+test_streamlines_through_constant_flow (test_flow.TestChannel.test_streamlines_through_constant_flow) ... ok
+test_binary_projection (test_flow.TestFluidDesign.test_binary_projection) ... ok
+test_gradient_sign_and_boundary_differences (test_flow.TestFluidDesign.test_gradient_sign_and_boundary_differences) ... ok
+test_invalid_method_or_initial_layout (test_flow.TestFluidDesign.test_invalid_method_or_initial_layout) ... ok
+test_sparse_and_dense_derivatives (test_flow.TestFluidDesign.test_sparse_and_dense_derivatives) ... ok
+test_starts_and_optimizer_budget (test_flow.TestFluidDesign.test_starts_and_optimizer_budget) ... ok
+test_cli_override (test_flow.TestFluidFiles.test_cli_override) ... ok
+test_replay_and_units (test_flow.TestFluidFiles.test_replay_and_units) ... ok
+test_static_and_ignored_settings (test_flow.TestFluidFiles.test_static_and_ignored_settings) ... ok
 test_active_cells (test_mechanics.TestQ4.test_active_cells) ... ok
 test_affine_patch (test_mechanics.TestQ4.test_affine_patch) ... ok
 test_affine_strains_on_rectangle (test_mechanics.TestQ4.test_affine_strains_on_rectangle) ... ok
@@ -63,6 +79,6 @@ test_directional_difference (test_thermal.TestSensitivities.test_directional_dif
 test_normalization_and_endpoints (test_thermal.TestSensitivities.test_normalization_and_endpoints) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 16.942s
+Ran 79 tests in 18.329s
 
 OK

@@ -25,6 +25,11 @@ def main(argv=None):
     run.add_argument(
         "--optimizer", choices=("oc", "mma"), help="override the density optimizer"
     )
+    flow = commands.add_parser(
+        "channels", help="compare double-pipe layouts and pressure losses"
+    )
+    flow.add_argument("--out", type=Path, default=Path("out/channels"))
+    flow.add_argument("--mesh", action="store_true", help="repeat at three resolutions")
     drift = commands.add_parser(
         "drift", help="compare heater splits across four plate meshes"
     )
@@ -56,7 +61,8 @@ def main(argv=None):
             if args.gradient or args.optimizer:
                 if (
                     not isinstance(config, dict)
-                    or config.get("kind") not in ("topology", "joint", "heat_topology")
+                    or config.get("kind")
+                    not in ("topology", "joint", "heat_topology", "flow_topology")
                     or not isinstance(config.get("optimization", {}), dict)
                 ):
                     raise ValueError(
@@ -69,6 +75,10 @@ def main(argv=None):
             print(json.dumps(info, indent=2))
             if info["residual"] > 1e-6:
                 return 1
+        elif args.command == "channels":
+            from .flow import flow_study
+
+            print(flow_study(args.out, heights=(24, 36, 48) if args.mesh else (24,)))
         elif args.command == "drift":
             from .drift import study_drift
 

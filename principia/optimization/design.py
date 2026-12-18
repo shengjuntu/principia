@@ -38,11 +38,17 @@ def create_design(s: System, radius=1.6, power=3.0, floor=1e-6):
         raise ValueError("invalid SIMP parameters")
     m = s.model
     length = radius * min(m.width / m.nx, m.height / m.ny)
-    tree = cKDTree(s.grid.centers)
+    H = density_filter(s.grid.centers, length)
+    return Design(s, H, power, floor)
+
+
+def density_filter(centers, length):
+    """Row-normalized conical averaging over physical or scaled cell centers."""
+    tree = cKDTree(centers)
     dist = tree.sparse_distance_matrix(tree, length, output_type="coo_matrix")
     H = csr_matrix(
         (np.maximum(length - dist.data, 0), (dist.row, dist.col)), shape=dist.shape
     )
     H.eliminate_zeros()
     H.data /= np.repeat(np.asarray(H.sum(axis=1)).ravel(), np.diff(H.indptr))
-    return Design(s, H, power, floor)
+    return H

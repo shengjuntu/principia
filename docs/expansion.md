@@ -1,6 +1,6 @@
 # 热漂移实验 · 温度怎样变成位移
 
-[第四期脚本](episode-04.md) · [离线实验室](../demo/Principia-v0.4.0-lab.html) · [配置](../experiments/drift.json) · [网格复算](../reference/drift-mesh.csv)
+[第四期脚本](episode-04.md) · [离线实验室](../demo/Principia-v0.5.0-lab.html) · [配置](../experiments/drift.json) · [网格复算](../reference/drift-mesh.csv)
 
 第四期把支架看成一块均匀的矩形实心板。左端夹紧在恒温底座，右端中间受向下的力，靠上、靠下各有一片独立可调的加热器。我们关心的是加载区中心高度相对装配时偏了多少。代码取整个加载区按载荷分布加权的平均位移，避免用单一节点代表有限宽度的安装面。
 

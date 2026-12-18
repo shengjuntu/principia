@@ -35,6 +35,67 @@
       "jax-sparse_value": 9.547918011776346e-15
     }
   },
+  "flow": {
+    "poiseuille": [
+      {
+        "nx": 12,
+        "ny": 6,
+        "profile_relative": 0.023608356588353325,
+        "analytic_drop_pa": 2.4000000000000004,
+        "extrapolated_drop_pa": 2.252538666284087,
+        "drop_relative": 0.06144222238163044,
+        "analytic_power_nw": 2.4000000000000004,
+        "power_nw": 2.2754108395256547,
+        "power_relative": 0.05191215019764395,
+        "section_error": 6.661338147750939e-16,
+        "residual": 6.546193243605605e-15
+      },
+      {
+        "nx": 24,
+        "ny": 12,
+        "profile_relative": 0.0063445919915785035,
+        "analytic_drop_pa": 2.4000000000000004,
+        "extrapolated_drop_pa": 2.355705167179845,
+        "drop_relative": 0.018456180341731243,
+        "analytic_power_nw": 2.4000000000000004,
+        "power_nw": 2.3673333995880728,
+        "power_relative": 0.013611083504969756,
+        "section_error": 1.3322676295501878e-15,
+        "residual": 2.231911789691641e-14
+      },
+      {
+        "nx": 48,
+        "ny": 24,
+        "profile_relative": 0.0016147726068798942,
+        "analytic_drop_pa": 2.4000000000000004,
+        "extrapolated_drop_pa": 2.3870333206097607,
+        "drop_relative": 0.005402783079266449,
+        "analytic_power_nw": 2.4000000000000004,
+        "power_nw": 2.39171557440668,
+        "power_relative": 0.0034518439972166526,
+        "section_error": 1.7763568394002505e-15,
+        "residual": 6.251240332614321e-14
+      },
+      {
+        "nx": 96,
+        "ny": 48,
+        "profile_relative": 0.00040550432195457894,
+        "analytic_drop_pa": 2.4000000000000004,
+        "extrapolated_drop_pa": 2.3962703057638093,
+        "drop_relative": 0.0015540392650795765,
+        "analytic_power_nw": 2.4000000000000004,
+        "power_nw": 2.397920171931826,
+        "power_relative": 0.0008665950284058033,
+        "section_error": 4.6629367034256575e-15,
+        "residual": 2.0386687130113934e-13
+      }
+    ],
+    "derivatives": {
+      "central_difference": 6.959700791548592e-10,
+      "jax": 1.993253728758396e-14,
+      "jax-sparse": 8.153694003842338e-16
+    }
+  },
   "expansion": {
     "free_max_error_mm": 5.134781488891349e-16,
     "free_max_stress_mpa": 1.0373923942097463e-12,
@@ -413,6 +474,10 @@
     "heat_ad": true,
     "joint_gradient": true,
     "joint_ad": true,
+    "poiseuille": true,
+    "stokes_equilibrium": true,
+    "flow_gradient": true,
+    "flow_ad": true,
     "free_expansion": true,
     "restrained_expansion": true,
     "drift_gradient": true,

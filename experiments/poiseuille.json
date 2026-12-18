@@ -1,0 +1,8 @@
+{
+  "kind": "flow",
+  "model": {
+    "ports": "full",
+    "nx": 96,
+    "ny": 48
+  }
+}

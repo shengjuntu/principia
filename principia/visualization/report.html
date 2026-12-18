@@ -566,6 +566,27 @@
       .driftInput input { width: 70px }
       .ver { display:none }
     }
+    #view.pipeView { aspect-ratio: 740/523; min-height: 480px }
+    #pipeLabel { min-width: 82px; color: #0a675e; font-size: 14px }
+    #pipeMessage { color: #10483e; background: #e8f7f1; padding: 12px; border-radius: 8px }
+    #pipeLength button {font-size: 13px}
+    @media (max-width: 1120px) {
+      header > div { gap: 3% }
+      .nav { gap: 11px }
+      .ver { display: none }
+    }
+    @media (min-width: 681px) and (max-width: 816px) {
+      .nav { gap: 5px }
+      .nav button { padding-inline: 1px; font-size: 13px }
+    }
+    @media (max-width: 680px) {
+      .nav { gap: 1px }
+      .nav button { flex: 1 1 24%; font-size: 13px }
+      #view.pipeView { min-height: 438px }
+      .pipePanel { font-size: 13px; padding-inline: 10px }
+      .pipePanel input {width: 70px}
+      #pipeLabel {font-size: 12px; min-width: 63px }
+    }
   </style>
   <header>
     <div>
@@ -576,7 +597,7 @@
         >Principia
       </div>
       <nav class="nav" id="nav" aria-label="实验"></nav>
-      <div class="ver">变分力学实验室　v0.4.0</div>
+      <div class="ver">变分力学实验室　v0.5.0</div>
     </div>
   </header>
   <main>
@@ -617,7 +638,7 @@
       mut = "#556d7c";
     const sci = (x) => Number(x).toExponential(2),
       fix = (x, k = 4) => Number(x).toFixed(k);
-    let tab = 5,
+    let tab = 6,
       shape = "bracket",
       pct = 25,
       step = 0,
@@ -884,11 +905,13 @@
       else if (tab === 3) drawComparison();
       else if (tab === 4) drawPlate();
       else if (tab === 5) drawDrift();
+      else if (tab === 6) drawChannels();
       else drawGrad();
     }
     /*__DIRECTIONS__*/
     /*__PLATES__*/
     /*__DRIFT__*/
+    /*__CHANNELS__*/
     const pages = [
       ["材料应该留在哪里？", "固定支座和载荷，在相同用料下寻找变形更小的结构。", "SIMP", "材料分布"],
       ["悬臂梁会弯曲多少？", "调整端面载荷，比较平面应力有限元与欧拉–伯努利梁理论。", "Q4", "变形与等效应力"],
@@ -910,6 +933,12 @@
         "让两片加热器分配同一份功率，观察加载区向哪个方向移动。",
         "ΔT",
         "热膨胀 · 120 × 60 mm",
+      ],
+      [
+        "两条流道合成一条，泵能省多少力？",
+        "流量和流体面积占比相同。改变通道长度，比较两种布局的泵功。",
+        "2D",
+        "双流道 · 从左向右",
       ],
     ];
     function pair(k, v) {
@@ -958,6 +987,7 @@
         timer = null;
       }
       if ($("sweepSplit")) $("sweepSplit").textContent = "▶ 扫描";
+      if ($("pipePlay")) $("pipePlay").textContent = "▶ 流线";
       if ($("swing")) $("swing").textContent = "▶ 扫描";
       if ($("play")) $("play").textContent = step === caseData.iterations ? "↻ 回放" : "▶ 播放";
     }
@@ -1011,6 +1041,8 @@
         updatePlate();
       } else if (tab === 5) {
         updateDrift();
+      } else if (tab === 6) {
+        updateChannels();
       } else {
         $("idx").textContent = "单元 " + (element + 1) + " / 50";
         $("details").innerHTML = gradients()
@@ -1021,8 +1053,10 @@
     }
     function mount() {
       stop();
-      $("portrait").hidden = tab !== 0 && tab !== 3 && tab !== 4 && tab !== 5;
+      $("portrait").hidden = tab !== 0 && tab !== 3 && tab !== 4 && tab !== 5 && tab !== 6;
       $("plateModes").innerHTML = "";
+      $("view").classList.toggle("pipeView", tab === 6);
+      $("controls").classList.toggle("pipePanel", tab === 6);
       $("view").classList.toggle("driftView", tab === 5);
       $("controls").classList.toggle("driftPanel", tab === 5);
       $("view").classList.toggle("heatView", tab === 4);
@@ -1030,6 +1064,7 @@
       for (const id of ["title", "subtitle", "tag", "caption"])
         $(id).textContent = { title, subtitle, tag, caption }[id];
       $("nav").innerHTML = [
+        [6, "双流道"],
         [5, "热漂移"],
         [4, "导热板"],
         [3, "方向实验"],
@@ -1176,6 +1211,8 @@
         mountPlate();
       } else if (tab === 5) {
         mountDrift();
+      } else if (tab === 6) {
+        mountChannels();
       } else {
         let g = data.gradients;
         $("size").textContent = "10 × 5　/　中心差分 h = 10⁻⁵";
@@ -1355,6 +1392,11 @@
     }
     $("portrait").onclick = () => {
       stop();
+      if (tab === 6) {
+        const name = "channels-" + pipeLength + "-" + pipeNy + "-" + pipeRate + ".png";
+        channelsCard().toBlob((b) => download(b, name));
+        return;
+      }
       if (tab === 5) {
         const name = "drift-" + driftPower + "W.png";
         driftCard().toBlob((b) => download(b, name));
@@ -1385,6 +1427,7 @@
             "angle-" + amount + "-" + angle,
             "plate-" + plateMode + "-" + plateMethod + "-" + heatPct + "-" + watts + "W",
             "drift-field-" + driftPower + "W-" + fix(100 * split, 2),
+            "channels-" + pipeLength + "-" + pipeNy + "-" + pipeMode + "-" + pipeRate,
           ][tab] + ".png",
         ),
       );
@@ -1447,6 +1490,7 @@
       }
       if (tab === 4) a = plateCSV();
       if (tab === 5) a = driftCSV();
+      if (tab === 6) a = channelsCSV();
       download(
         new Blob([a.map((r) => r.join(",")).join("\r\n")], { type: "text/csv" }),
         [
@@ -1456,6 +1500,7 @@
           "directions-" + amount,
           "plates-" + watts + "W",
           "drift-" + driftPower + "W",
+          "channels-" + pipeRate,
         ][tab] + ".csv",
       );
     };

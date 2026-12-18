@@ -1,6 +1,6 @@
 # 第四期 · 力一直向下，板却能往上抬？
 
-[24 秒竖屏样片](../demo/principia-drift.mp4)　[竖屏对比图](../demo/cards/principia-drift-12W.png)　[离线实验室](../demo/Principia-v0.4.0-lab.html)
+[24 秒竖屏样片](../demo/principia-drift.mp4)　[竖屏对比图](../demo/cards/principia-drift-12W.png)　[离线实验室](../demo/Principia-v0.5.0-lab.html)
 
 ## 24 秒无声演示
 

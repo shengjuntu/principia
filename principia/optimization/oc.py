@@ -72,11 +72,19 @@ def optimize(d, params=Parameters(), cases=None):
     yield from iterate(d, params, make_evaluator(d, params.gradient, cases))
 
 
-def iterate(d, params, evaluate):
+def iterate(d, params, evaluate, *, initial=None):
     """Use one state history per experiment and a shared volume constraint."""
     updater = MovingAsymptotes().update if params.optimizer == "mma" else update
     x = np.full(d.system.size, params.fraction, dtype=float)
     dv = d.volume_gradient
+    if initial is not None:
+        x = np.array(initial, dtype=float, copy=True)
+        if (
+            x.shape != dv.shape
+            or not np.all((x >= 0.001) & (x <= 1.0))
+            or abs(dv @ x - params.fraction) > 1e-9
+        ):
+            raise ValueError("initial design must satisfy bounds and physical volume")
     change = 0.0
     for i in range(params.iterations + 1):
         state, grad = evaluate(x)

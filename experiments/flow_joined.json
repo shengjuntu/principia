@@ -1,0 +1,26 @@
+{
+  "kind": "flow_topology",
+  "model": {
+    "nx": 48,
+    "ny": 24,
+    "width_mm": 2.0,
+    "height_mm": 1.0,
+    "span_mm": 1.0,
+    "viscosity_pa_s": 0.1,
+    "flow_ul_s": 1.0,
+    "ports": "double",
+    "resistance": 25000.0,
+    "interpolation": 0.1
+  },
+  "design": {
+    "start": "joined",
+    "radius": 1.3999999999999997
+  },
+  "optimization": {
+    "fraction": 0.3333333333333333,
+    "iterations": 400,
+    "optimizer": "mma",
+    "move": 0.12,
+    "tolerance": 0.006
+  }
+}

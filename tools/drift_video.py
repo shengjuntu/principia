@@ -5,7 +5,6 @@ Run from the repository root. Optional dependencies: Pillow, FFmpeg and a CJK fo
 
 import itertools
 import math
-import subprocess
 from argparse import ArgumentParser
 from functools import lru_cache
 from pathlib import Path
@@ -16,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 from principia.drift import Actuation, drift_config, inverse, responses
 from principia.physics.elasticity import Model, prepare
 from principia.physics.thermal import Thermal
+from tools.portrait import write_video
 
 FPS = 24
 DURATION = 24
@@ -202,44 +202,7 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("out/principia-drift.mp4"))
     args = parser.parse_args()
     render = make_renderer(args.font, args.index)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    command = [
-        "ffmpeg",
-        "-v",
-        "error",
-        "-y",
-        "-f",
-        "rawvideo",
-        "-pix_fmt",
-        "rgb24",
-        "-s",
-        "1080x1920",
-        "-framerate",
-        str(FPS),
-        "-i",
-        "pipe:0",
-        "-an",
-        "-c:v",
-        "libx264",
-        "-pix_fmt",
-        "yuv420p",
-        "-threads",
-        "3",
-        "-crf",
-        "18",
-        "-preset",
-        "veryfast",
-        "-movflags",
-        "+faststart",
-        str(args.out),
-    ]
-    with subprocess.Popen(command, stdin=subprocess.PIPE) as proc:
-        for i in range(DURATION * FPS):
-            proc.stdin.write(render(i / FPS).tobytes())
-        proc.stdin.close()
-        if proc.wait():
-            raise SystemExit("FFmpeg could not write the demonstration")
-    print(args.out)
+    write_video(args.out, render, DURATION, FPS)
 
 
 if __name__ == "__main__":

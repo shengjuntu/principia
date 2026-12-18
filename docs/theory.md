@@ -108,6 +108,6 @@ OC 为每个变量计算 $x_i\sqrt{-g_i/(\lambda v_i)}$，其中 $g_i$ 是柔度
 1. University of Alberta，[*Gauss Integration*](https://engcourses-uofa.ca/books/introduction-to-solid-mechanics/finite-element-analysis/one-and-two-dimensional-isoparametric-elements-and-gauss-integration/gauss-integration/)。用于核对二维单元数值积分。
 2. Iowa State University，[梁挠度公式表](https://home.engineering.iastate.edu/~shermanp/STAT447/STAT%20Articles/Beam_Deflection_Formulae.pdf)。用于细长梁对照。
 3. Andreassen 等，[*Efficient topology optimization in MATLAB using 88 lines of code*](https://doi.org/10.1007/s00158-010-0594-7)，2011。密度法、滤波与优化方法的参考。
-4. Padhy、Suresh、Chandrasekhar，[*TOFLUX*](https://doi.org/10.1007/s00158-026-04252-7)，2026。可微拓扑优化的研究参考。当前实验只涵盖线弹性结构问题，未实现该文的多物理场流体算例。
+4. Padhy、Suresh、Chandrasekhar，[*TOFLUX*](https://doi.org/10.1007/s00158-026-04252-7)，2026。可微拓扑优化的研究参考。本篇讨论线弹性结构。第五期的[二维低速流动](flow.md)独立求解，未复现该文的多物理场流体算例。
 
 本工程的 Python 求解器、验证、优化与离线展示独立编写。论文和公开教材用于方法溯源。

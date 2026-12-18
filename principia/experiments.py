@@ -34,6 +34,10 @@ def save_table(path, names, values):
 
 def run_case(config, folder):
     """Run one static or optimal-design case. All reported fields use the final design."""
+    if isinstance(config, dict) and config.get("kind") in ("flow", "flow_topology"):
+        from .flow import run_flow
+
+        return run_flow(config, folder)
     if isinstance(config, dict) and config.get("kind") == "drift":
         from .drift import run_drift
 
@@ -48,7 +52,7 @@ def run_case(config, folder):
         return run_plate(config, folder)
     if not isinstance(config, dict) or config.get("kind") not in ("static", "topology"):
         raise ValueError(
-            "kind must be static, topology, heat, heat_topology, joint or drift"
+            "kind must be static, topology, heat, heat_topology, joint, drift, flow or flow_topology"
         )
     topo = config["kind"] == "topology"
     keys = {"kind", "model", "loads"} | ({"design", "optimization"} if topo else set())
